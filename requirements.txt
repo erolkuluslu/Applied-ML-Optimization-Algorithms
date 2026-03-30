@@ -1,0 +1,8 @@
+# ECE 567 notebooks (e.g. Module 5 PyTorch labs). Use with a venv:
+#   python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+torch>=2.0
+torchvision
+torchaudio
+numpy
+matplotlib
+scikit-learn
