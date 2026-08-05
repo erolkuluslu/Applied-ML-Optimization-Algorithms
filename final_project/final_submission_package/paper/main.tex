@@ -1,0 +1,526 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{balance}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{makecell}
+\usepackage{stfloats}
+\usepackage{placeins}
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=*, itemsep=1pt, topsep=2pt}
+\setlist[enumerate]{leftmargin=*, itemsep=1pt, topsep=2pt}
+\graphicspath{{figures/}}
+\newcommand{\pauc}{\mathrm{pAUC}_{\mathrm{TPR}\ge 0.80}}
+\newcommand{\AUC}{\mathrm{AUC}}
+\newcommand{\AP}{\mathrm{AP}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+
+\title{Representation-Maturity-Dependent Optimization for Multimodal 3D-TBP Skin Lesion Classification: Branch Dynamics, Late Fusion, and Metadata-Ensemble Evidence}
+
+\author{\IEEEauthorblockN{Erol K{\"u}l{\"u}\c{s}l{\"u}}
+\IEEEauthorblockA{Department of Electrical and Computer Engineering\\
+Abdullah G\"ul University (AGU), Kayseri, T\"urkiye\\
+erol.kuluslu@agu.edu.tr}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Skin cancer detection from non-dermoscopic three-dimensional total-body photography (3D-TBP) is a rare-positive multimodal learning problem in which malignant examples are extremely scarce, image evidence is subtle, and structured lesion descriptors can be easier to optimize than raw visual evidence. This paper studies optimizer dynamics in a unified multimodal framework that combines image crops and engineered 3D-TBP metadata. The study uses a nested-scale experimental design. A computationally bounded controlled neural subset is used first to isolate branch-wise optimizer dynamics with image decoding, gradient probes, and unimodal baselines; a broader full-table metadata experiment is then used to test whether the observations remain meaningful when the complete ISIC 2024 training metadata are used. Within this unified design, four regimes are evaluated under a shared experimental skeleton: a from-scratch CNN late-fusion diagnostic control, a pretrained ResNet18 partial-fine-tuning late-fusion model, a full-metadata gradient-boosted decision-tree ensemble, and an intermediate-fusion ablation. The methodology deliberately separates representation maturity from optimizer assignment: the same neural split, preprocessing strategy, balanced sampling, validation selection rule, and diagnostic logging are retained while the image representation and fusion strategy vary. The from-scratch control explains the initial observation: branch-level diagnostics change substantially across optimizers, yet final discrimination remains strongly constrained by the weak visual representation and the strong metadata pathway. Pretraining changes this regime. Image-only rare-positive retrieval improves from 0.0399 AP and 0.0947 high-sensitivity partial-area score in the from-scratch setting to 0.1665 AP and 0.1220 after partial fine-tuning. The strongest neural result is pretrained late fusion with uniform AdamW, obtaining 0.9347 broad ranking score, 0.2551 AP, and 0.1512 high-sensitivity partial-area score on the held-out split. The metadata ensemble confirms the predictive strength of engineered descriptors, reaching 0.1450 held-out partial-area score on full metadata. The central finding is conditional rather than absolute: optimizer assignment measurably changes branch-level learning dynamics, but its effect depends on representation maturity. Asymmetric optimization remains valuable as a diagnostic branch-wise intervention, decoupled learning rates alone are insufficient, and pretrained visual representations are necessary before the image branch contributes meaningfully to fusion.
+\end{abstract}
+
+\begin{IEEEkeywords}
+multimodal learning, optimization, gradient starvation, modality imbalance, AdamW, Nesterov momentum, AdaGrad, ResNet18, GBDT, LightGBM, XGBoost, CatBoost, ISIC 2024, SLICE-3D, pAUC, skin cancer detection.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Computer-aided dermatology is intrinsically multimodal. A lesion is not assessed only as a cropped image; patient age, sex, anatomic site, lesion diameter, color variation, border irregularity, asymmetry, and spatial context all influence clinical suspicion. The ISIC 2024 Skin Cancer Detection with 3D-TBP task formalizes this setting by pairing lesion image crops from three-dimensional total-body photography with structured metadata \cite{kurtansky2024slice,isic2024kaggle}. The full training table contains 401,059 lesions but only 393 malignant labels, corresponding to approximately 0.098\% positives. Under this prevalence, raw accuracy is almost meaningless: a classifier can appear successful by predicting the majority class while failing at the clinically important task of ranking suspicious malignant cases near the top.
+
+The supervised task can be written as binary rare-positive risk ranking. Let \(\mathcal{D}=\{(x_i^{\mathrm{img}},x_i^{\mathrm{tab}},y_i)\}_{i=1}^{N}\), where \(x_i^{\mathrm{img}}\) is a lesion crop, \(x_i^{\mathrm{tab}}\) is the corresponding metadata vector, and \(y_i\in\{0,1\}\) denotes benign or malignant status. A multimodal model \(f_\theta\) outputs a scalar logit \(s_i=f_\theta(x_i^{\mathrm{img}},x_i^{\mathrm{tab}})\), and training minimizes an empirical objective
+\begin{equation}
+\hat{R}(\theta)=\frac{1}{N}\sum_{i=1}^{N}\ell(s_i,y_i),
+\end{equation}
+with the clinically meaningful evaluation emphasizing the ranking of rare positive lesions rather than majority-class accuracy. This formulation is introduced here because the optimizer comparison is meaningful only with respect to the same objective, split, architecture, and sampling protocol.
+
+The main difficulty is not only statistical imbalance; it is also multimodal optimization. Metadata descriptors are compact, engineered, and clinically meaningful. A tabular branch can exploit size, color, border, and location variables quickly. A convolutional image branch, especially when initialized from scratch, must discover visual structure from weak non-dermoscopic crops and very few positives. This mismatch creates a natural setting for modality competition. Prior work shows that multimodal networks may fail when modalities overfit and generalize at different rates \cite{wang2020multimodal}, and that easy predictive features can starve harder features of useful gradient signal \cite{pezeshki2021gradient,huang2022modality}. The present study uses ISIC 2024 as a controlled testbed for this phenomenon.
+
+The research question is formulated at the level of optimization design: when the image encoder, metadata encoder, and fusion head are exposed as separate parameter groups, should the optimizer be assigned globally to the entire model or reasoned about branch-wise? The answer is evaluated together with representation maturity. A randomly initialized image branch and an ImageNet-pretrained branch do not present the same geometry: they differ in initialization quality, curvature, gradient scale, signal-to-noise ratio, and the amount of feature discovery required. The study therefore treats optimizer assignment and representation maturity as coupled variables rather than independent afterthoughts.
+
+The experimental design contains four connected components organized in a nested sequence. The smaller controlled neural subset is not treated as a final performance benchmark; it is used because gradient probes, HDF5 image decoding, branch-wise optimizers, and repeated neural regimes must run within a fixed Colab budget. In that scale, the from-scratch late-fusion diagnostic control measures the original branch-level phenomenon: optimizer assignment changes validation behavior, gradient ratios, image-gradient magnitudes, tabular-gradient magnitudes, and BatchNorm drift, but the visual branch remains weak. The pretrained partial-fine-tuning regime then tests whether the same optimizer configurations behave differently when the image branch starts from a mature representation. The full-metadata GBDT ensemble expands the analysis from the bounded neural subset to the complete 401,059-row training metadata table, allowing the engineered 3D-TBP descriptors to be evaluated at dataset scale. Finally, an intermediate-fusion ablation tests whether moving the fusion point earlier than standard late fusion improves modality use. These components are presented as one research design, not as unrelated experiments.
+
+The contributions are:
+\begin{enumerate}
+\item A branch-wise optimizer analysis for multimodal 3D-TBP skin-lesion learning, treating optimizer assignment as a design variable rather than a global hyperparameter.
+\item A representation-maturity analysis showing that optimizer rankings differ between a from-scratch CNN branch and a pretrained partially fine-tuned image branch.
+\item A pAUC-aligned evaluation protocol using patient-grouped splits, balanced sampling, high-sensitivity validation selection, AP reporting, and branch-gradient diagnostics.
+\item A detailed interpretation of the original from-scratch diagnostic dashboard, including gradient ratio, vision-gradient norm, tabular-gradient norm, and BatchNorm drift.
+\item A full-metadata GBDT baseline using LightGBM, XGBoost, and CatBoost, confirming that engineered 3D-TBP descriptors are a powerful modality and providing a Kaggle-formatted submission artifact.
+\item A unified conclusion: pretraining activates the image modality, late fusion improves over either unimodal branch, decoupled learning rates alone remain insufficient, and optimizer choice must be interpreted jointly with representation quality and modality strength.
+\end{enumerate}
+
+\section{Literature Review and Theoretical Positioning}
+
+\subsection{Skin-Lesion Learning and ISIC 2024}
+CNN-based dermatological classification became widely visible after Esteva et al. demonstrated dermatologist-level performance on selected image tasks \cite{esteva2017dermatologist}. The ISIC challenge series then provided a benchmark ecosystem for lesion analysis, melanoma detection, segmentation, and image classification \cite{codella2019isic}. ISIC 2024 differs from many earlier dermoscopic challenges because it uses non-dermoscopic lesion crops extracted from 3D-TBP, together with rich metadata \cite{kurtansky2024slice,isic2024kaggle}. This matters for model design: the images are lower-detail clinical-photography style crops rather than high-resolution dermoscopic images, while the metadata include informative engineered measurements. The problem is therefore ideal for studying tabular-image competition.
+
+\subsection{Multimodal Imbalance and Gradient Starvation}
+Late fusion is often implemented by separately encoding each modality and concatenating the embeddings before classification. Its simplicity hides an optimization problem: the branch that minimizes the shared loss most quickly can dominate the gradient flow. Gradient Blending \cite{wang2020multimodal}, OGM-GE \cite{peng2022ogm}, Adaptive Gradient Modulation \cite{li2023agm}, CGGM \cite{guo2024cggm}, and MMPareto \cite{wei2024mmpareto} all address this problem by explicitly balancing modality contributions or gradient directions. The present work studies a simpler but practically common intervention: optimizer assignment. Instead of directly modifying the loss or adding unimodal auxiliary objectives, it asks whether changing the optimizer family or learning-rate schedule per branch changes the dynamics of a late-fusion model.
+
+\subsection{First-Order Optimizers and Branch Geometry}
+First-order optimization descends from stochastic approximation \cite{robbins1951stochastic}, momentum \cite{polyak1964momentum,sutskever2013momentum}, Nesterov acceleration \cite{nesterov1983method}, AdaGrad \cite{duchi2011adagrad}, RMSprop \cite{tieleman2012rmsprop}, Adam \cite{kingma2015adam}, and AdamW \cite{loshchilov2019adamw}. The relevant distinction for this paper is not only convergence speed but also effective step behavior. SGD with momentum accumulates consistent directions and is historically strong for CNNs. AdaGrad adapts per coordinate but monotonically reduces the effective learning rate, making it a useful negative control for an image branch that needs sustained representation learning. Adam and AdamW adapt per-parameter step sizes through first and second moments; AdamW further decouples weight decay from the adaptive step. These differences can matter across branches because image encoders, tabular MLPs, and fusion heads have different curvature, scale, dimensionality, and initialization maturity.
+
+\section{Background: Objectives and Diagnostics}
+
+\subsection{Binary Classification Objective}
+Let $D=\{(x_i^{img},x_i^{tab},y_i)\}_{i=1}^{N}$ denote paired image-tabular examples with $y_i\in\{0,1\}$. A late-fusion model consists of an image encoder $f_{\theta_{img}}$, a tabular encoder $h_{\theta_{tab}}$, and a fusion head $q_{\theta_{fus}}$:
+\begin{align}
+z_i^{img} &= f_{\theta_{img}}(x_i^{img}), \\
+z_i^{tab} &= h_{\theta_{tab}}(x_i^{tab}), \\
+s_i &= q_{\theta_{fus}}([z_i^{img}\Vert z_i^{tab}]), \\
+\hat{p}_i &= \sigma(s_i),
+\end{align}
+where $\Vert$ denotes concatenation and $\sigma$ is the sigmoid. The neural experiments use binary cross-entropy (BCE) in the study, with focal loss retained as an implemented alternative from the controlled diagnostic codebase \cite{lin2017focal}. BCE is
+\begin{equation}
+\ell_i = -y_i\log \hat{p}_i - (1-y_i)\log(1-\hat{p}_i).
+\end{equation}
+Balanced sampling is used to expose the model repeatedly to rare positives during training while evaluation remains performed on the original held-out distribution.
+
+\subsection{pAUC-Aligned Evaluation}
+Full AUC measures threshold-free ranking over the entire ROC curve. The Kaggle competition metric is partial AUC in a high-sensitivity region, operationalized here as $\pauc$, focusing on the part of the ROC curve where the true-positive rate is at least 0.80. This is clinically meaningful because a cancer-screening system must operate at high sensitivity. However, it also means that full internal AUC and Kaggle pAUC are not numerically interchangeable.
+
+Average precision (AP) is also reported because the positive class is extremely rare. AP summarizes precision-recall behavior and is sensitive to whether malignant lesions appear near the top of the model's risk ranking \cite{davis2006pr}. A low AP can still be much higher than random under a 0.1\% positive rate. Therefore, AUC, AP, and pAUC must be interpreted together.
+
+\subsection{Gradient and BatchNorm Diagnostics}
+The optimizer-dynamics analysis records aggregate branch-gradient norms after mixed-precision gradient unscaling and before optimizer steps:
+\begin{align}
+G_{img}(t)&=\left(\sum_{p\in\theta_{img}}\norm{\nabla_p L_t}_2^2\right)^{1/2},\\
+G_{tab}(t)&=\left(\sum_{p\in\theta_{tab}}\norm{\nabla_p L_t}_2^2\right)^{1/2},\\
+G_{fus}(t)&=\left(\sum_{p\in\theta_{fus}}\norm{\nabla_p L_t}_2^2\right)^{1/2}.
+\end{align}
+The aggregate tabular-to-image gradient ratio is
+\begin{equation}
+\rho(t)=\frac{G_{tab}(t)}{G_{img}(t)+\epsilon}.
+\end{equation}
+Because the vision branch has more parameters than the tabular branch, $\rho$ is not interpreted as a parameter-normalized proof of gradient starvation. It is a branch-level diagnostic showing whether optimizer configurations change aggregate learning pressure.
+
+Image-branch BatchNorm drift is measured by snapshotting image BatchNorm running means at initialization and recording cumulative displacement:
+\begin{equation}
+\Delta_t=\sum_{\ell\in\mathcal{B}}\norm{\mu_{\ell,t}^{BN}-\mu_{\ell,0}^{BN}}_2,
+\end{equation}
+where $\mathcal{B}$ is the set of image-branch BatchNorm layers. This diagnostic captures internal representation-state motion that can be invisible in final AUC and AP.
+
+\section{Dataset and Preprocessing}
+
+\subsection{ISIC 2024 SLICE-3D Data}
+The complete training metadata table contains 401,059 lesion rows and 393 malignant targets. The dataset is paired with image bytes stored in HDF5 and structured metadata stored in CSV. The tabular features include age approximation, lesion size, color variables, lesion area, perimeter, border and color irregularity proxies, asymmetry, eccentricity, and spatial coordinates, plus categorical sex, anatomical site, tile type, and detailed lesion location.
+
+Two data scales are used deliberately. The first scale is a controlled neural subset of 50,000 rows that retains all 393 malignant samples and samples benign rows for tractability. This subset is designed for mechanism discovery: it makes it possible to decode lesion images, train image-only, tabular-only, late-fusion, pretrained, and intermediate-fusion neural models, and record branch-gradient and BatchNorm diagnostics under a fixed time budget. The subset therefore answers the question of \emph{how} optimizer assignment changes branch dynamics, not the question of maximum leaderboard performance. The second scale uses the full 401,059-row metadata table. This comprehensive full-table analysis is feasible because GBDT models operate on structured metadata and do not require repeated HDF5 image decoding. It tests whether the metadata-dominance observation from the controlled neural subset remains plausible at the complete dataset scale and provides a stronger estimate of the predictive value of engineered 3D-TBP descriptors.
+
+\subsection{Patient-Grouped Splitting}
+The study protocol uses patient-grouped splitting rather than a simple row-level split. This is essential in medical imaging because multiple lesions from the same patient may share context. The split is produced using stratified grouped folds with seed 42, reserving one fold for validation and one fold for test. For the full-metadata GBDT run, the split contains 278,483 training rows with 287 positives, 59,881 validation rows with 51 positives, and 62,695 test rows with 55 positives. The split preserves the rare-positive nature of the task while reducing patient-level leakage.
+
+\subsection{Leakage-Free Tabular Processing}
+All imputation and scaling parameters are fitted only on the training split. Numeric variables are median-imputed and standardized. Categorical variables are encoded using a training-derived schema, with unseen validation/test categories mapped safely. In the neural branch, the final tabular vector has 63 dimensions. In the GBDT branch, feature engineering expands the schema to 45 fixed metadata features after categorical handling and derived ratios; the train, validation, test, and Kaggle inference matrices share the same feature order.
+
+\subsection{Local Colab Data Staging}
+The notebooks use the same robust I/O pattern as the working optimizer notebook: the large Kaggle dataset ZIP remains on Google Drive, but each Colab session extracts the raw files into fast local disk at \texttt{/content/data}. HDF5 image training then reads from local disk rather than the Drive FUSE mount. Outputs - histories, checkpoints, figures, cached splits, and submissions - are written back to Drive. This design is not merely convenience: reading HDF5 directly from Drive is slow and fragile, whereas local staging makes the 6-hour parallel study feasible.
+
+\section{Methodology}
+
+\subsection{Unified Experimental Design}
+Figure~\ref{fig:study} summarizes the research design. The implementation uses one skeleton and changes one regime axis at a time. This prevents the study from becoming an uncontrolled collection of unrelated models. The design intentionally begins with a bounded neural scale, where image decoding and branch-gradient instrumentation are feasible, and then extends to the complete metadata table, where tree-based tabular models can exploit all 401,059 rows. Regime A uses a custom from-scratch CNN late-fusion network to expose the original optimizer-dynamics observation under a weak visual representation. Regime B replaces the visual encoder with an ImageNet-pretrained ResNet18 and fine-tunes only the last residual block and projection head, testing whether a mature image representation changes the optimizer ranking and the role of fusion. Regime C trains full-metadata GBDT models and constructs a competition-compatible metadata inference artifact, providing the dataset-scale structured-feature reference. Regime D tests intermediate fusion by injecting the CNN embedding into the tabular pathway before the final head. These regimes are interpreted together as a single research design: Regime A exposes branch-level optimizer behavior, Regime B tests representation maturity, Regime C quantifies structured-metadata strength at full-table scale, and Regime D tests whether earlier feature integration improves over late fusion.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.95\textwidth]{experimental_campaign.png}
+\caption{Unified experimental design. The same implementation skeleton is used to isolate representation maturity, optimizer assignment, metadata modeling, and fusion strategy while preserving the branch-dynamics analysis.}
+\label{fig:study}
+\end{figure*}
+
+\subsection{Late-Fusion Neural Architecture}
+The late-fusion model is Y-shaped. The image branch maps a $3\times224\times224$ crop to a 256-dimensional embedding. The tabular branch maps the 63-dimensional metadata vector to a 256-dimensional embedding. The two embeddings are concatenated into a 512-dimensional vector and passed to a dense fusion head that outputs one logit. The architecture exposes three parameter groups: \texttt{vision\_params()}, \texttt{tabular\_params()}, and \texttt{fusion\_params()}. This is the technical mechanism that enables branch-wise optimizer assignment.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.95\textwidth]{architecture_diagram.png}
+\caption{Late-fusion architecture and optimizer-injection points. The same parameter grouping is used in from-scratch and pretrained regimes, enabling uniform optimizer assignment, decoupled learning rates, asymmetric branch-wise optimization, and AdaGrad-on-vision controls.}
+\label{fig:arch}
+\end{figure*}
+
+The custom CNN branch uses four convolutional blocks with BatchNorm, ReLU, pooling, global average pooling, and a linear projection. The pretrained branch uses ResNet18 initialized with ImageNet weights \cite{he2016resnet}; the fully connected layer is replaced by an identity mapping and a linear-ReLU projection to 256 dimensions. In the partial-fine-tuning regime, all ResNet18 layers except \texttt{layer4} are frozen. Frozen modules remain in evaluation mode so that their ImageNet BatchNorm statistics are not corrupted by the small, highly imbalanced medical subset.
+
+\subsection{Unimodal Baselines}
+The study includes image-only and tabular-only baselines because modality dominance cannot be inferred from fusion results alone. The image-only baseline attaches a classifier to the image embedding and removes the tabular pathway. The tabular-only baseline attaches a classifier to the metadata embedding and removes the image pathway. Both baselines use the same patient-grouped split, balanced sampling policy where applicable, validation selection criterion, and held-out evaluation code as the fusion models. Their purpose is not to compete with the fusion model, but to answer a causal diagnostic question: is the final decision mainly carried by metadata, by vision, or by a complementary combination of both?
+
+\subsection{Optimizer Configurations}
+Table~\ref{tab:optimizers} defines the optimizer configurations. In the from-scratch regime, uniform Adam uses Adam at $10^{-3}$ for all trainable groups. In the pretrained regime, the uniform adaptive baseline uses AdamW with a smaller image learning rate ($5\times10^{-4}$) and decoupled weight decay. The decoupled-LR configuration splits the pretrained vision backbone and head: the unfrozen backbone block receives $10^{-4}$ and the projection head receives $10^{-3}$. The asymmetric configuration assigns SGD with Nesterov momentum to vision parameters and AdamW to tabular/fusion parameters. The AdaGrad-on-vision configuration uses AdaGrad on the image branch as a negative/control intervention while retaining AdamW for tabular and fusion components.
+
+\subsection{Optimizer Update Equations}
+Because the intervention is optimizer assignment, the compared update rules are written explicitly. Let \(g_t=\nabla_\theta L_t(\theta_t)\) denote a mini-batch gradient. Plain SGD applies
+\begin{equation}
+\theta_{t+1}=\theta_t-\eta g_t.
+\end{equation}
+With momentum, a velocity accumulates consistent directions:
+\begin{align}
+v_{t+1} &= \mu v_t + g_t,\\
+\theta_{t+1} &= \theta_t-\eta v_{t+1}.
+\end{align}
+The Nesterov variant used in the asymmetric vision branch evaluates the gradient at a look-ahead point:
+\begin{align}
+\tilde{\theta}_t &= \theta_t-\eta\mu v_t,\\
+g_t &= \nabla_\theta L_t(\tilde{\theta}_t),\\
+v_{t+1} &= \mu v_t+g_t,\\
+\theta_{t+1} &= \theta_t-\eta v_{t+1}.
+\end{align}
+This update is appropriate as a diagnostic vision-branch intervention because it preserves a sustained direction of motion without coordinate-wise adaptive shrinkage.
+
+AdaGrad accumulates squared gradients per coordinate:
+\begin{align}
+G_t &= G_{t-1}+g_t\odot g_t,\\
+\theta_{t+1} &= \theta_t-\eta\frac{g_t}{\sqrt{G_t}+\epsilon}.
+\end{align}
+Its denominator grows monotonically, so effective step sizes decay over training. For a randomly initialized CNN that must keep discovering visual filters, this makes AdaGrad-on-vision a meaningful negative control.
+
+Adam and AdamW maintain exponential moving averages of first and second moments:
+\begin{align}
+m_t &= \beta_1 m_{t-1}+(1-\beta_1)g_t,\\
+u_t &= \beta_2 u_{t-1}+(1-\beta_2)(g_t\odot g_t),\\
+\hat{m}_t &= \frac{m_t}{1-\beta_1^t},\qquad
+\hat{u}_t = \frac{u_t}{1-\beta_2^t}.
+\end{align}
+Adam applies an adaptive preconditioned step,
+\begin{equation}
+\theta_{t+1}=\theta_t-\eta\frac{\hat{m}_t}{\sqrt{\hat{u}_t}+\epsilon},
+\end{equation}
+whereas AdamW decouples weight decay from that adaptive gradient step:
+\begin{equation}
+\theta_{t+1}=(1-\eta\lambda)\theta_t-\eta\frac{\hat{m}_t}{\sqrt{\hat{u}_t}+\epsilon}.
+\end{equation}
+This distinction is important for dense tabular and fusion layers because regularization is applied as explicit weight decay rather than being mixed into the adaptive gradient statistics.
+
+\begin{table*}[!t]
+\centering
+\caption{Optimizer configurations. All non-optimizer controls are fixed within each neural regime.}
+\label{tab:optimizers}
+\scriptsize
+\begin{tabular}{p{0.18\textwidth}p{0.28\textwidth}p{0.25\textwidth}p{0.22\textwidth}}
+\toprule
+Configuration & Vision branch & Tabular branch & Fusion head \\
+\midrule
+Uniform Adam / AdamW & From-scratch: Adam, $\eta=10^{-3}$. Pretrained: AdamW, $\eta=5\times10^{-4}$, wd $10^{-3}$. & Adam/AdamW, $\eta=10^{-3}$ or $5\times10^{-4}$, wd $10^{-2}$ for AdamW. & Adam/AdamW, $\eta=10^{-3}$, wd $10^{-3}$ for AdamW. \\
+Decoupled LR & AdamW on unfrozen ResNet block, $\eta=10^{-4}$, wd $10^{-2}$; projection head $\eta=10^{-3}$, wd $10^{-3}$. Custom CNN fallback uses $10^{-4}$. & AdamW, $\eta=5\times10^{-4}$, wd $10^{-2}$. & AdamW, $\eta=10^{-3}$, wd $10^{-3}$. \\
+Asymmetric & SGD+Nesterov, momentum $0.9$, wd $10^{-4}$; $\eta=10^{-2}$ for custom CNN and $10^{-3}$ for pretrained ResNet18. & AdamW, $\eta=5\times10^{-4}$, wd $10^{-2}$. & AdamW, $\eta=10^{-3}$, wd $10^{-3}$. \\
+AdaGrad vision & AdaGrad, $\eta=10^{-2}$, wd $10^{-5}$. & AdamW, $\eta=10^{-3}$, wd $10^{-2}$. & AdamW, $\eta=10^{-3}$, wd $10^{-3}$. \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Training Protocol and Logging}
+The neural experiments select checkpoints using the high-sensitivity partial-area validation score rather than broad ranking alone. This is a central methodological choice: the competition rewards performance in the screening-relevant region, so checkpoint selection must favor models that rank malignant lesions well when sensitivity is high. Balanced sampling is used during neural training so that rare malignant cases are seen repeatedly within each epoch, while validation and testing remain performed on the natural held-out distribution. Regime A uses 25 epochs with patience 6, Regime B uses 40 epochs with patience 8, and Regime D uses 30 epochs with patience 8. Batch size is 32, mixed precision is enabled, and gradients are observed only after unscaling so that the diagnostic norms are numerically meaningful. Each run writes standardized JSON histories with training loss, validation ranking scores, high-sensitivity partial-area scores, branch-gradient norms, tabular-to-image gradient ratio, image BatchNorm drift, wall time, and final held-out metrics. The saved histories are then aggregated into a single comparison table.
+
+\subsection{Intermediate Fusion}
+The intermediate-fusion model tests whether a CNN embedding should be concatenated with raw tabular features before the tabular MLP rather than after separate encoders. The model computes an image embedding, concatenates it with the tabular vector, passes the combined feature vector through an MLP, and then applies a single head. This tests a feature-level integration strategy between pure late fusion and external stacking.
+
+\subsection{Full-Metadata GBDT and Kaggle-Formatted Inference}
+The metadata-specialized regime trains LightGBM \cite{ke2017lightgbm}, XGBoost \cite{chen2016xgboost}, and CatBoost \cite{prokhorenkova2018catboost} on the full 401,059-row metadata table. This branch is included because gradient-boosted trees are strong learners for structured, heterogeneous clinical descriptors and because top ISIC-style systems often combine tabular ensembles with image models. The imbalance is handled with a scale-pos-weight of approximately 969.3. The three models are evaluated on the same patient-grouped validation and held-out test folds, and their predictions are rank-averaged for an ensemble. The implementation also supports image out-of-fold stacking: if pretrained image predictions are available, they can be inserted as an additional metadata feature. In the reported run the image-OOF feature was absent, so the GBDT results are metadata-only. The same fitted metadata ensemble is then applied to the Kaggle test metadata to produce a competition-compatible submission artifact.
+
+\section{Experimental Design}
+
+\subsection{Regime Definitions}
+Table~\ref{tab:regimes} summarizes the regimes. The key design principle is one shared skeleton and one changed regime axis. This ensures that interpretation remains focused: differences between NB1 and NB2 reflect representation maturity; differences between NB2 and NB4 reflect fusion strategy; differences between neural fusion and GBDT reflect model class and metadata specialization.
+
+\begin{table*}[!t]
+\centering
+\caption{Experimental regimes in the unified study.}
+\label{tab:regimes}
+\scriptsize
+\begin{tabular}{p{0.12\textwidth}p{0.25\textwidth}p{0.22\textwidth}p{0.30\textwidth}}
+\toprule
+Notebook & Regime axis & Main controls & Purpose \\
+\midrule
+NB1 & Custom CNN from scratch, late fusion & 50k subset, grouped split, balanced sampler, pAUC checkpointing, 4 optimizers, image-only, tabular-only & Establish the weak-vision reference regime and quantify modality contribution. \\
+NB2 & Pretrained ResNet18 partial fine-tuning, late fusion & Same subset/split/sampler, last block + projection trainable, 4 optimizers, image-only, tabular-only & Test whether visual representation maturity changes optimizer ranking and fusion benefit. \\
+NB3 & Full-metadata GBDT ensemble & Full 401,059-row metadata, grouped split, pAUC evaluation, LightGBM/XGBoost/CatBoost & Quantify the strength of engineered descriptors and produce a competition-compatible metadata inference artifact. \\
+NB4 & Intermediate fusion & Pretrained ResNet18, CNN embedding injected before tabular MLP, 4 optimizers & Test whether feature-level integration improves over late fusion. \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Metrics}
+All regimes report three complementary quantities. The broad ranking score evaluates whether malignant lesions generally receive higher risk scores than benign lesions. Average precision measures rare-positive retrieval quality near the top of the risk ranking. The partial-area score $\pauc$ focuses on the high-sensitivity part of the ROC curve, which is the region most relevant to screening because missed malignant cases are costly. Neural checkpoints are selected by validation $\pauc$ so that model selection is aligned with the competition and with the clinical requirement of high sensitivity. The metrics are therefore interpreted together: a model can rank reasonably overall while still being weak in the high-sensitivity operating region.
+
+\section{Results}
+
+\subsection{Neural Regimes: From-Scratch, Pretrained, and Intermediate Fusion}
+Table~\ref{tab:neural_results} reports the complete neural comparison. The strongest neural model is the pretrained late-fusion model with uniform AdamW. It reaches a broad ranking score of 0.9347, AP of 0.2551, and high-sensitivity partial-area score of 0.1512 on the held-out split. This row is the central neural result because it demonstrates the effect of representation maturity: once the visual branch is initialized from ImageNet features and partially fine-tuned, fusion exceeds both unimodal baselines rather than merely copying the metadata branch.
+
+\begin{table*}[!t]
+\centering
+\caption{Neural experimental results. All values are single-seed held-out test metrics selected by validation pAUC.}
+\label{tab:neural_results}
+\scriptsize
+\begin{tabular}{llrrrrr}
+\toprule
+Regime & Experiment & Best val pAUC & Best epoch & Test AUC & Test AP & Test pAUC \\
+\midrule
+\multirow{6}{*}{NB1 from-scratch late fusion} 
+& Image-only baseline & 0.0683 & 1 & 0.8054 & 0.0399 & 0.0947 \\
+& Tabular-only baseline & 0.1293 & 5 & 0.9087 & 0.1482 & 0.1373 \\
+& Uniform Adam fusion & 0.1338 & 12 & 0.9130 & 0.1600 & 0.1390 \\
+& Decoupled LR fusion & 0.1291 & 3 & 0.8991 & 0.1460 & 0.1317 \\
+& Asymmetric fusion & 0.1380 & 14 & 0.9162 & 0.1694 & 0.1336 \\
+& AdaGrad-vision fusion & 0.1280 & 3 & 0.9155 & 0.1500 & 0.1371 \\
+\midrule
+\multirow{6}{*}{NB2 pretrained late fusion}
+& Image-only baseline & 0.1332 & 22 & 0.8864 & 0.1665 & 0.1220 \\
+& Tabular-only baseline & 0.1293 & 5 & 0.9087 & 0.1482 & 0.1373 \\
+& Uniform AdamW fusion & 0.1470 & 24 & \textbf{0.9347} & \textbf{0.2551} & \textbf{0.1512} \\
+& Decoupled LR fusion & 0.1373 & 9 & 0.9238 & 0.2429 & 0.1363 \\
+& Asymmetric fusion & 0.1393 & 10 & 0.9104 & 0.1987 & 0.1306 \\
+& AdaGrad-vision fusion & 0.1442 & 19 & 0.9159 & 0.2064 & 0.1353 \\
+\midrule
+\multirow{4}{*}{NB4 intermediate fusion}
+& Uniform AdamW & 0.1457 & 12 & 0.9125 & 0.2104 & 0.1337 \\
+& Decoupled LR & 0.1363 & 6 & 0.9060 & 0.2048 & 0.1319 \\
+& Asymmetric & 0.1436 & 22 & 0.9033 & 0.1978 & 0.1255 \\
+& AdaGrad-vision & 0.1469 & 16 & 0.9099 & 0.1905 & 0.1321 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{From-Scratch Diagnostic Control and Branch-Level Observations}
+Figure~\ref{fig:old_dashboard} reports the diagnostic dashboard for the from-scratch late-fusion control. This figure is important because it explains the original observation that motivated the representation-maturity axis. The validation curves show that the four optimizer assignments follow different trajectories even though architecture, data split, loss, batch size, and seed are fixed. Decoupled learning rates are visibly unstable and remain below the other configurations. The loss curves show that asymmetric optimization reaches a favorable objective trajectory, while decoupled learning rates remain comparatively high.
+
+The gradient panels provide the more important interpretation. The tabular-to-image ratio is usually above the balanced reference line, meaning that the metadata branch often receives a larger aggregate optimization signal than the image branch. Uniform Adam shows growing tabular dominance. Decoupled learning rates show an unhealthy collapse of the ratio: image-gradient magnitude can be high, but that high gradient does not translate into useful discrimination because the tabular signal becomes disrupted. The tabular-gradient panel shows why this matters: metadata is the reliable information source in the weak-vision regime, and configurations that damage its gradient signal underperform. The BatchNorm drift panel shows that optimizer choice also changes the internal state of the CNN. Uniform Adam produces large image-branch BatchNorm movement, but that movement is not automatically evidence of useful visual learning. In summary, the dashboard shows that optimizer assignment strongly affects branch-level dynamics, while the from-scratch image representation remains too immature to carry the final decision alone.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.95\textwidth]{fromscratch_diagnostic_dashboard.png}
+\caption{From-scratch optimizer-diagnostic dashboard. The panels show validation ranking, training loss, tabular-to-image gradient ratio, image-gradient norm, tabular-gradient norm, BatchNorm drift, best validation score, and wall time. The figure demonstrates that optimizer assignment changes branch-level dynamics even when the final discrimination ceiling is constrained by weak visual representation and strong metadata descriptors.}
+\label{fig:old_dashboard}
+\end{figure*}
+
+\subsection{Representation Maturity: The Image Branch Becomes Useful}
+The image-only baselines quantify the role of visual representation maturity. In the from-scratch setting, the image-only branch produces AP 0.0399 and high-sensitivity partial-area score 0.0947. After ImageNet-pretrained ResNet18 partial fine-tuning, the image-only branch rises to AP 0.1665 and partial-area score 0.1220. The improvement is substantial for a problem with far below one percent malignant prevalence. It shows that the image modality is not intrinsically useless; it was underdeveloped in the randomly initialized regime.
+
+Figure~\ref{fig:modality} shows the modality contribution. Tabular-only remains strong, with partial-area score 0.1373 and broad ranking score 0.9087. However, pretrained late fusion reaches partial-area score 0.1512 and AP 0.2551, exceeding both unimodal baselines. The correct interpretation is therefore not a simple tabular-dominance story. Engineered metadata provide a strong baseline, but pretrained visual features add complementary evidence once the image branch has a mature representation.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.98\columnwidth]{modality_contribution.png}
+\caption{Modality contribution. The pretrained image-only branch improves substantially over the from-scratch image-only branch, and pretrained late fusion outperforms both unimodal baselines.}
+\label{fig:modality}
+\end{figure}
+
+\subsection{Optimizer Ranking Depends on Representation Regime}
+Figure~\ref{fig:optregime} compares the held-out high-sensitivity score across optimizer configurations and regimes. In the from-scratch regime, asymmetric optimization gives the strongest broad ranking and AP among the fusion models, while uniform Adam gives the best high-sensitivity score. In the pretrained regime, uniform AdamW becomes the strongest neural configuration across the reported criteria. In the intermediate-fusion regime, none of the optimizer choices surpass pretrained late fusion.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.98\columnwidth]{optimizer_regime_pauc.png}
+\caption{Optimizer ranking across regimes. The strongest pAUC occurs in the pretrained late-fusion regime with uniform AdamW. Decoupled learning rates underperform across regimes.}
+\label{fig:optregime}
+\end{figure}
+
+This result changes the central claim in a scientifically stronger way. The asymmetric SGD+NAG/AdamW configuration remains meaningful as an optimizer-dynamics intervention, particularly for diagnosing the from-scratch regime. However, it is not universally best. Once the image branch is pretrained and only the final residual block plus projection are fine-tuned, uniform AdamW is more effective. This is plausible because fine-tuning a pretrained backbone is not the same problem as learning visual filters from scratch. The pretrained representation is already close to useful image features; adaptive per-parameter updates can adjust it efficiently without requiring the same momentum-driven discovery process.
+
+\subsection{Decoupled Learning Rates Remain Insufficient}
+A consistent pattern across NB1, NB2, and NB4 is the underperformance of decoupled learning rates. Decoupled LR obtains pAUC 0.1317 in NB1, 0.1363 in NB2, and 0.1319 in NB4. This confirms one of the original observations: changing step sizes alone is not a reliable solution to multimodal imbalance. A branch can receive a different learning rate without receiving an update rule appropriate to its representation maturity, curvature, and signal quality. In the pretrained setting, the decoupled-LR configuration is not catastrophic, but it is clearly below uniform AdamW in all three key metrics.
+
+\subsection{Intermediate Fusion Does Not Improve the Main Result}
+NB4 evaluates an intermediate-fusion strategy in which the CNN embedding is concatenated with raw tabular features before the tabular MLP-like processor. The best NB4 pAUC is 0.1337, below NB2 pretrained late fusion at 0.1512. Therefore, in this implementation, earlier integration does not improve over late fusion. This is an important negative result: the location of fusion matters, and adding image embeddings earlier in the tabular pathway does not automatically produce better modality use.
+
+\subsection{Full-Metadata GBDT Results}
+Table~\ref{tab:gbdt_results} reports the full-metadata GBDT results. This is the comprehensive dataset-scale component of the study: unlike the neural regimes, which use a controlled image-training subset for branch instrumentation, the GBDT models use the complete 401,059-row training metadata table. The metadata-only ensemble reaches validation broad ranking score 0.9701, validation partial-area score 0.1789, and validation AP 0.0939. On the held-out patient-grouped test split, it reaches broad ranking score 0.9267, partial-area score 0.1450, and AP 0.0722. LightGBM and CatBoost are nearly tied on the held-out high-sensitivity score, while CatBoost gives the highest AP. These results show that the subset-scale observation of metadata strength is not an artifact of the reduced neural experiment. Engineered 3D-TBP descriptors remain highly predictive when the full training metadata are used, and the ensemble therefore provides a strong metadata-oriented baseline and a competition-compatible inference artifact.
+
+\begin{table}[!t]
+\centering
+\caption{Full-metadata GBDT results. No image OOF feature was found in the reported run, so this is metadata-only GBDT.}
+\label{tab:gbdt_results}
+\scriptsize
+\begin{tabular}{lrrrrrr}
+\toprule
+Model & Val AUC & Val pAUC & Val AP & Test AUC & Test pAUC & Test AP \\
+\midrule
+LightGBM & 0.9541 & 0.1680 & 0.0358 & 0.9225 & 0.1450 & 0.0544 \\
+XGBoost & 0.9470 & 0.1587 & 0.0844 & 0.9119 & 0.1297 & 0.0495 \\
+CatBoost & 0.9695 & 0.1789 & 0.0612 & 0.9259 & 0.1449 & 0.1093 \\
+Ensemble & \textbf{0.9701} & \textbf{0.1789} & \textbf{0.0939} & \textbf{0.9267} & \textbf{0.1450} & 0.0722 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.98\columnwidth]{gbdt_pauc.png}
+\caption{GBDT pAUC results on full metadata. The validation score is high, while held-out test pAUC is more conservative because positives are extremely rare.}
+\label{fig:gbdt}
+\end{figure}
+
+The gap between validation pAUC 0.1789 and test pAUC 0.1450 should be interpreted cautiously. The validation and test folds contain only 51 and 55 positives, respectively, so pAUC is high variance. The held-out test pAUC is the more conservative internal estimate. Nevertheless, the metadata-only GBDT result is already near the neural fusion pAUC and is much more credible than the from-scratch diagnostic control Kaggle submission that recorded 0.02000. The full evaluation pipeline now produces a realistic metadata-driven submission artifact.
+
+\subsection{From-Scratch Diagnostic Control and Its Observations}
+The from-scratch control is the diagnostic regime that motivates the representation-maturity analysis. It was intentionally run at the controlled neural scale: all malignant lesions were retained, benign cases were sampled to a 50,000-row working set, and the resulting subset allowed HDF5 image decoding, image-only and tabular-only baselines, four optimizer configurations, and gradient/BatchNorm probes to run within fixed time. Its main observation is not that a particular optimizer universally wins, but that optimizer assignment changes the learning trajectory while the immature image representation limits the final discrimination ceiling. The dashboard in Fig.~\ref{fig:old_dashboard} therefore remains central evidence: it shows unstable behavior under decoupled learning rates, a strong tabular-gradient role, optimizer-dependent image-gradient magnitudes, and large BatchNorm drift under some adaptive settings. The patient-grouped split, high-sensitivity checkpointing, pretrained partial fine-tuning, and full-metadata tree models are not separate corrections; they are complementary design elements that test the same optimizer-dynamics question under more realistic representation and evaluation conditions.
+
+\section{Discussion}
+
+\subsection{Main Empirical Findings}
+The strongest neural finding is that pretrained late fusion works. The pretrained uniform AdamW model outperforms image-only and tabular-only baselines, demonstrating complementary modality value. This refines the original observation that the image branch appeared effectively inert. Inertness is not an intrinsic property of the image modality; it is a property of the from-scratch, rare-positive regime. Once representation maturity is introduced through pretrained ResNet18 partial fine-tuning, image evidence becomes useful.
+
+The second finding is that high-sensitivity validation changes the interpretation. Broad ranking alone can look strong while the screening-relevant partial-area score remains weak. Selecting checkpoints with the high-sensitivity validation objective makes model selection consistent with the competition and with the clinical intuition that malignant cases should be recovered at high sensitivity.
+
+The third finding is that full-metadata GBDT confirms the strength of engineered 3D-TBP descriptors. The GBDT ensemble is not a replacement for the optimizer study; it is a complementary result showing why metadata dominance is expected in this task. Tree models are highly effective for structured descriptors, and their strong performance explains why competitive systems often combine tabular ensembles with image predictions.
+
+\subsection{What the Optimizer Results Prove and Do Not Prove}
+The results support a bounded claim. Optimizer assignment measurably changes training behavior, and decoupled learning rates alone are insufficient. However, the best optimizer is regime-dependent. In a from-scratch weak-vision setting, asymmetric optimization has diagnostic value and improves some metrics. In the pretrained partial-fine-tuning setting, uniform AdamW gives the best discrimination. Therefore, the paper should not claim that asymmetric optimization is universally superior. The more accurate Q1-level claim is that optimizer effects are conditional on representation maturity and modality strength.
+
+This is a stronger scientific statement because it explains both the results across regimes. A randomly initialized CNN trained on a small rare-positive subset cannot easily compete with engineered metadata. In that regime, changing the vision optimizer may reshape gradients without improving the performance ceiling. A pretrained CNN, by contrast, starts with useful visual features. In that regime, fusion improves, and the optimizer ranking changes.
+
+\subsection{Gradient Starvation Interpretation}
+The cross-regime results are consistent with, but do not by themselves prove, gradient starvation. Gradient starvation would require showing that one modality's useful learning is suppressed by another modality's easier signal. The current evidence is suggestive: tabular-only is strong, from-scratch image-only is weak, and fusion with pretrained image features improves. The proper interpretation is modality dominance under weak visual representation, not a definitive causal proof of starvation. Stronger confirmation would require repeated seeds, parameter-normalized gradient analysis, auxiliary unimodal losses, and direct comparison with gradient-balancing methods such as OGM-GE, AGM, CGGM, and MMPareto.
+
+\subsection{Kaggle Submission Analysis}
+The late submission artifact with pAUC 0.02000 should be interpreted as a diagnostic submission produced by the controlled neural prototype, not as the final capability of the full study. The comprehensive GBDT regime then generates a Kaggle-formatted metadata-ensemble submission artifact based on the complete metadata table and pAUC-aligned validation. Internal test pAUC for the GBDT ensemble is 0.1450, and internal test pAUC for the best neural fusion model is 0.1512. These internal scores are in a meaningful range relative to the leaderboard scale shown in the competition interface, but a hidden Kaggle score is still required to confirm external performance. The correct reporting is therefore: the initial diagnostic submission revealed the limitation of a small controlled neural prototype, while the full-metadata regime produced a stronger pAUC-aligned inference artifact that should be evaluated on the competition server when available.
+
+\section{Limitations}
+The study remains limited in several ways.
+\begin{enumerate}
+\item \textbf{Single seed.} All results are single-seed controlled runs. The optimizer ordering should be treated as exploratory until repeated seeds and confidence intervals are available.
+\item \textbf{Subset neural training.} Neural models use a 50,000-row subset with all positives retained. This makes parallel training feasible but differs from full-data neural training.
+\item \textbf{High-variance pAUC.} Validation and test folds contain very few positives. pAUC can change substantially when only a small number of malignant cases move in the ranking.
+\item \textbf{No reported image-OOF stacking.} NB3 supports image OOF stacking, but no image OOF file was present in the reported run. The GBDT results are therefore metadata-only.
+\item \textbf{Limited hyperparameter search.} The study intentionally controls hyperparameters rather than optimizing every model for maximum performance.
+\item \textbf{No clinical calibration.} The models are ranking systems. Clinical deployment would require sensitivity-constrained thresholding, calibration curves, external validation, and fairness analysis.
+\end{enumerate}
+
+\section{Recommendations and Future Work}
+The next technical step is to submit and compare three artifacts: the NB2 pretrained late-fusion uniform AdamW submission, the NB3 metadata GBDT ensemble submission, and a rank-average blend of the two. If image OOF predictions are generated, NB3 should be rerun with the image prediction feature so that true feature-level stacking can be evaluated.
+
+For research validity, the optimizer study should be repeated across at least three to five seeds. Report mean, standard deviation, and paired bootstrap confidence intervals for AUC, AP, and pAUC. This would distinguish meaningful optimizer differences from single-seed noise. The gradient diagnostics should also be normalized per trainable parameter or per layer group to separate branch size from branch signal.
+
+For modeling, two paths are promising. The first is stronger image representation: EfficientNet, ConvNeXt, or ViT backbones with careful partial fine-tuning and medical augmentation. The second is multimodal balancing: Gradient Blending, OGM-GE, AGM, CGGM, MMPareto, or auxiliary unimodal losses. These methods directly address the modality-competition problem and should be compared against the optimizer-only intervention.
+
+\section{Conclusion}
+This work studied optimizer dynamics in multimodal skin-lesion classification using the ISIC 2024 SLICE-3D setting. The study is organized as one coherent experimental design around a single question: how do branch-wise optimizer choices interact with modality strength and representation maturity in a rare-positive tabular-image medical task? The methodology uses a nested scale strategy: a controlled 50,000-row neural subset retaining all positives is used for detailed branch-dynamics instrumentation, and the complete 401,059-row metadata table is used for the more comprehensive dataset-scale GBDT analysis. Together with patient-grouped splits, high-sensitivity checkpoint selection, balanced neural sampling, unimodal baselines, pretrained partial fine-tuning, and intermediate-fusion ablation, this design answers the optimizer question without reducing the work to a simple leaderboard exercise.
+
+The main finding is conditional rather than absolute. In the from-scratch regime, the image branch remains weak and optimizer assignment primarily changes training dynamics: gradient ratios, image-gradient magnitudes, tabular-gradient behavior, loss trajectories, and BatchNorm drift. Those diagnostics are important because they show that branch-wise optimization changes how the model learns even when final discrimination remains constrained by a weak visual representation. In the pretrained regime, the image branch becomes meaningfully predictive, and late fusion outperforms either modality alone. The strongest neural model is pretrained late fusion with uniform AdamW, reaching broad ranking score 0.9347, AP 0.2551, and high-sensitivity partial-area score 0.1512. The metadata-only GBDT ensemble reaches held-out partial-area score 0.1450, confirming the strong predictive value of engineered 3D-TBP descriptors.
+
+The study supports three conclusions. First, optimizer choice is a branch-wise design variable because it changes branch-level optimization behavior. Second, optimizer effectiveness depends on representation maturity; a pretrained CNN and a randomly initialized CNN respond differently to the same optimizer families. Third, metadata remains a powerful modality in ISIC 2024, so strong systems should combine pretrained image representations, strong tabular learners, high-sensitivity validation, and calibrated fusion. The resulting framework is not yet a clinical system or a final leaderboard-maximized solution, but it is a substantially stronger and more defensible optimizer-dynamics study for multimodal medical AI.
+
+\section*{Acknowledgment}
+The author acknowledges Abdullah G\"ul University (AGU). The ISIC 2024 data are provided through the International Skin Imaging Collaboration challenge ecosystem.
+
+\appendices
+\section{Reproducibility Checklist}
+\begin{itemize}
+\item Dataset: ISIC 2024 SLICE-3D metadata and HDF5 images.
+\item Full metadata size: 401,059 rows, 393 positives.
+\item Neural subset: 50,000 rows, all positives retained.
+\item Split: stratified patient-grouped folds, seed 42.
+\item Validation metric: $\pauc$.
+\item Neural image size: $224\times224$.
+\item Tabular vector: 63 dimensions for neural models.
+\item Main neural regimes: custom CNN late fusion, pretrained ResNet18 late fusion, intermediate fusion.
+\item GBDT models: LightGBM, XGBoost, CatBoost, rank-average ensemble.
+\item Data staging: Kaggle ZIP on Drive, extraction to local Colab disk, outputs saved to Drive.
+\item Main neural result: NB2 pretrained late-fusion uniform AdamW, test pAUC 0.1512.
+\item Main metadata result: NB3 metadata-only GBDT ensemble, test pAUC 0.1450.
+\end{itemize}
+
+\section{Data and Code Availability Statement}
+The ISIC 2024 SLICE-3D dataset is available through the International Skin Imaging Collaboration and Kaggle challenge ecosystem. The implementation is organized as separate notebooks sharing a common skeleton: NB1 from-scratch control, NB2 pretrained partial fine-tuning, NB3 metadata GBDT and Kaggle submission, and NB4 intermediate fusion. The notebooks save histories, checkpoints, figures, and submissions to a reproducible project directory and export a combined comparison CSV.
+
+\section{Extended Interpretation of Metrics}
+AUC, AP, and pAUC answer different questions. AUC asks whether malignant examples are generally ranked above benign examples. AP asks whether rare malignant examples concentrate near the top of the ranked list. pAUC asks whether ranking remains strong in the high-sensitivity ROC region. Because the malignant prevalence is far below 1\%, AP values that look numerically small can still be far above random. Conversely, high full AUC does not guarantee strong Kaggle pAUC. This is why the study protocol selects checkpoints using validation pAUC and reports all three metrics.
+
+\balance
+\begin{thebibliography}{25}
+
+\bibitem{kurtansky2024slice}
+N. R. Kurtansky, B. M. D'Alessandro, M. C. Gillis, et al., ``The SLICE-3D dataset: 400,000 skin lesion image crops extracted from 3D TBP for skin cancer detection,'' \emph{Scientific Data}, vol. 11, p. 940, 2024.
+
+\bibitem{isic2024kaggle}
+International Skin Imaging Collaboration, ``ISIC 2024 -- Skin Cancer Detection with 3D-TBP,'' Kaggle Competition, 2024. [Online]. Available: https://www.kaggle.com/competitions/isic-2024-challenge
+
+\bibitem{wang2020multimodal}
+W. Wang, D. Tran, and M. Feiszli, ``What makes training multi-modal classification networks hard?'' in \emph{Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR)}, 2020, pp. 12695--12705.
+
+\bibitem{pezeshki2021gradient}
+M. Pezeshki, S.-O. Kaba, Y. Bengio, A. Courville, D. Precup, and G. Lajoie, ``Gradient starvation: A learning proclivity in neural networks,'' in \emph{Adv. Neural Inf. Process. Syst. (NeurIPS)}, vol. 34, 2021.
+
+\bibitem{huang2022modality}
+Y. Huang, J. Lin, C. Zhou, H. Yang, and L. Huang, ``Modality competition: What makes joint training of multi-modal network fail in deep learning? (provably),'' in \emph{Proc. Int. Conf. Mach. Learn. (ICML)}, 2022, pp. 9226--9259.
+
+\bibitem{esteva2017dermatologist}
+A. Esteva, B. Kuprel, R. A. Novoa, et al., ``Dermatologist-level classification of skin cancer with deep neural networks,'' \emph{Nature}, vol. 542, pp. 115--118, 2017.
+
+\bibitem{codella2019isic}
+N. C. F. Codella, V. Rotemberg, P. Tschandl, et al., ``Skin lesion analysis toward melanoma detection 2018: A challenge hosted by the International Skin Imaging Collaboration (ISIC),'' arXiv:1902.03368, 2019.
+
+\bibitem{peng2022ogm}
+X. Peng, Y. Wei, A. Deng, D. Wang, and D. Hu, ``Balanced multimodal learning via on-the-fly gradient modulation,'' in \emph{Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR)}, 2022, pp. 8238--8247.
+
+\bibitem{li2023agm}
+H. Li, X. Li, P. Hu, Y. Lei, C. Li, and Y. Zhou, ``Boosting multi-modal model performance with adaptive gradient modulation,'' in \emph{Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV)}, 2023, pp. 22214--22224.
+
+\bibitem{guo2024cggm}
+Z. Guo, T. Jin, J. Chen, and Z. Zhao, ``Classifier-guided gradient modulation for enhanced multimodal learning,'' in \emph{Adv. Neural Inf. Process. Syst. (NeurIPS)}, vol. 37, 2024, pp. 133328--133344.
+
+\bibitem{wei2024mmpareto}
+Y. Wei and D. Hu, ``MMPareto: Boosting multimodal learning with innocent unimodal assistance,'' in \emph{Proc. Int. Conf. Mach. Learn. (ICML)}, PMLR vol. 235, 2024, pp. 52559--52572.
+
+\bibitem{robbins1951stochastic}
+H. Robbins and S. Monro, ``A stochastic approximation method,'' \emph{Ann. Math. Stat.}, vol. 22, no. 3, pp. 400--407, 1951.
+
+\bibitem{polyak1964momentum}
+B. T. Polyak, ``Some methods of speeding up the convergence of iteration methods,'' \emph{USSR Comput. Math. Math. Phys.}, vol. 4, no. 5, pp. 1--17, 1964.
+
+\bibitem{sutskever2013momentum}
+I. Sutskever, J. Martens, G. Dahl, and G. Hinton, ``On the importance of initialization and momentum in deep learning,'' in \emph{Proc. Int. Conf. Mach. Learn. (ICML)}, 2013, pp. 1139--1147.
+
+\bibitem{nesterov1983method}
+Y. Nesterov, ``A method for solving the convex programming problem with convergence rate O(1/k$^2$),'' \emph{Dokl. Akad. Nauk SSSR}, vol. 269, no. 3, pp. 543--547, 1983.
+
+\bibitem{duchi2011adagrad}
+J. Duchi, E. Hazan, and Y. Singer, ``Adaptive subgradient methods for online learning and stochastic optimization,'' \emph{J. Mach. Learn. Res.}, vol. 12, pp. 2121--2159, 2011.
+
+\bibitem{tieleman2012rmsprop}
+T. Tieleman and G. Hinton, ``Lecture 6.5--RMSProp: Divide the gradient by a running average of its recent magnitude,'' COURSERA: Neural Networks for Machine Learning, 2012.
+
+\bibitem{kingma2015adam}
+D. P. Kingma and J. Ba, ``Adam: A method for stochastic optimization,'' in \emph{Proc. Int. Conf. Learn. Representations (ICLR)}, 2015.
+
+\bibitem{loshchilov2019adamw}
+I. Loshchilov and F. Hutter, ``Decoupled weight decay regularization,'' in \emph{Proc. Int. Conf. Learn. Representations (ICLR)}, 2019.
+
+\bibitem{lin2017focal}
+T.-Y. Lin, P. Goyal, R. Girshick, K. He, and P. Doll\'{a}r, ``Focal loss for dense object detection,'' in \emph{Proc. IEEE Int. Conf. Comput. Vis. (ICCV)}, 2017, pp. 2980--2988.
+
+\bibitem{davis2006pr}
+J. Davis and M. Goadrich, ``The relationship between precision-recall and ROC curves,'' in \emph{Proc. Int. Conf. Mach. Learn. (ICML)}, 2006, pp. 233--240.
+
+\bibitem{he2016resnet}
+K. He, X. Zhang, S. Ren, and J. Sun, ``Deep residual learning for image recognition,'' in \emph{Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)}, 2016, pp. 770--778.
+
+\bibitem{ke2017lightgbm}
+G. Ke, Q. Meng, T. Finley, T. Wang, W. Chen, W. Ma, Q. Ye, and T.-Y. Liu, ``LightGBM: A highly efficient gradient boosting decision tree,'' in \emph{Adv. Neural Inf. Process. Syst. (NeurIPS)}, vol. 30, 2017, pp. 3146--3154.
+
+\bibitem{chen2016xgboost}
+T. Chen and C. Guestrin, ``XGBoost: A scalable tree boosting system,'' in \emph{Proc. ACM SIGKDD Int. Conf. Knowl. Discovery Data Mining (KDD)}, 2016, pp. 785--794.
+
+\bibitem{prokhorenkova2018catboost}
+L. Prokhorenkova, G. Gusev, A. Vorobev, A. V. Dorogush, and A. Gulin, ``CatBoost: Unbiased boosting with categorical features,'' in \emph{Adv. Neural Inf. Process. Syst. (NeurIPS)}, vol. 31, 2018, pp. 6638--6648.
+
+\end{thebibliography}
+
+\end{document}
