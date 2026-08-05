@@ -1,124 +1,123 @@
-# Applied Machine Learning Optimization Algorithms
+# ECE 567 — Foundations of Optimization for Machine Learning
 
-## Repository Overview
+A theory-to-code course guide for optimization in modern machine learning.
+The repository preserves the original course materials while adding reproducible
+implementations, critical paper reviews, and a research bridge to the final
+multimodal optimizer study.
 
-This repository is the official academic and technical workspace for my graduate course:
+## Course
 
-- **Course:** ECE 567 - Foundations of Optimization for Machine Learning
+- **Course:** ECE 567 — Foundations of Optimization for Machine Learning
 - **Instructor:** Dr. Khaled Hejja
-- **Institution:** Abdullah Gul University (AGU)
-- **Term:** Spring 2026 (2025–2026 Academic Year)
+- **Institution:** Abdullah Gül University
+- **Term:** Spring 2026
 
+## What this repository provides
 
-The project is designed as a complete, semester-long record of rigorous learning, implementation, and research production. It combines mathematical depth, reproducible coding practice, critical reading, and publication-oriented writing.
+- mathematical derivations connected to executable experiments;
+- from-scratch implementations of first-order, momentum, and adaptive methods;
+- CPU-safe Weeks 5–9 that complete the delivered instructor-notebook sequence;
+- nine literature reviews based on primary and official research sources;
+- an explicit distinction between peer-reviewed work and frontier preprints;
+- a final-project reading guide for imbalanced multimodal optimization;
+- validation scripts for notebook structure and top-to-bottom execution.
 
-## Core Intention
+## Delivered learning path
 
-This repository exists to demonstrate depth of competence in machine learning optimization beyond high-level framework usage.
+| Week | Topic | Implementation | Research companion |
+|---:|---|---|---|
+| 1 | Optimization foundations | existing extended notebook | foundational geometry and loss landscapes |
+| 2 | Gradient descent | existing extended notebook | smoothness, convergence, and line search |
+| 3 | SGD and mini-batches | existing extended notebook | gradient noise, batch size, and generalization |
+| 4 | Momentum and Nesterov | existing extended notebook | acceleration, damping, and modern momentum |
+| 5 | AdaGrad, RMSProp, Adam, AdamW | curated offline notebook | adaptive preconditioning and failure cases |
+| 6 | AdamW and training strategy | curated offline notebook | decay, schedules, search, and scaling |
+| 7 | CNN optimization | curated digits notebook | residuals, normalization, regularization, SAM |
+| 8 | Sequence optimization | curated synthetic notebook | clipping, warmup, pre-norm, attention efficiency |
+| 9 | Generative optimization | curated digits/2-D notebook | VAE, GAN, diffusion, flow matching |
 
-As an AI Specialist conducting R&D, I use this repository to prove practical and theoretical mastery by:
+See [the course map](docs/course_map.md) for exact filenames and the documented
+divergence between the formal syllabus and the delivered Modules 6–9.
 
-- implementing optimization algorithms from scratch using **Python + NumPy**;
-- deriving and validating update rules from calculus and linear algebra foundations;
-- analyzing optimizer behavior through experiments, convergence diagnostics, and hyperparameter studies;
-- translating weekly technical progress into high-quality academic outputs.
-
-In short, this is a deliberate effort to transform graduate coursework into a visible, research-grade portfolio that operates at the intersection of:
-
-- rigorous academic understanding,
-- reproducible software engineering,
-- and public technical communication.
-
-## Why This Repository Matters
-
-This repository serves five concrete goals:
-
-1. **Technical Credibility**
-   Show clear evidence of implementing and understanding optimization internals, not only calling `.fit()` or high-level trainer APIs.
-
-2. **Research Maturity**
-   Build a continuous pipeline from weekly study to literature synthesis and final paper drafting.
-
-3. **Public Accountability**
-   Maintain a weekly update cadence to enforce disciplined progress.
-
-4. **Professional Visibility**
-   Build in public to make high-quality, graduate-level work visible to peers, recruiters, and researchers.
-
-5. **Long-Term Reuse**
-   Preserve clean, reusable implementations and conceptual notes for future research and production work.
-
-## Scope of This Repository
-
-The scope follows the course trajectory and includes both theory and implementation. The work covers:
-
-- optimization foundations and mathematical preliminaries (gradients, Hessians, Taylor expansions, convexity basics);
-- first-order methods (Batch Gradient Descent, SGD, Mini-batch GD);
-- acceleration methods (Momentum, Nesterov);
-- adaptive methods (AdaGrad, RMSprop, Adam, AdamW);
-- convex and constrained optimization formulations, including CVXPY and SciPy workflows where relevant;
-- non-convex optimization challenges (local minima, saddle points, initialization effects, practical heuristics);
-- regularization as optimization (L1 and L2 viewpoints and constrained formulations);
-- applied model training studies (for example linear/logistic models and neural-network training setups);
-- optimizer benchmarking and hyperparameter sensitivity analyses;
-- weekly literature reviews of foundational and influential optimization papers;
-- final-project integration and publication-oriented writing.
-
-## Repository Structure
+## Repository structure
 
 ```text
 Applied_ML_Op/
-├── instructor_materials/     # Instructor-provided notebooks and course documents
-├── weekly_implementations/   # Weekly algorithm implementations and experiments
-├── literature_reviews/       # Structured reading notes and paper syntheses
-├── final_project/            # Integrated project artifacts and final paper materials
-├── .gitignore                # Python/Jupyter/environment and large-file ignore rules
-└── README.md                 # Project charter, scope, and workflow
+├── instructor_materials/      # Original notebooks and course documents
+├── weekly_implementations/    # Extended Weeks 1–4 and curated Weeks 5–9
+├── literature_reviews/        # Nine reviews and the final-project frontier review
+├── homeworks/                 # Assignment notebooks and referenced figures
+├── final_project/             # ISIC 2024 optimizer-dynamics study
+├── docs/                      # Course map and curation/audit notes
+├── scripts/                   # Deterministic build and validation utilities
+├── requirements.txt
+└── README.md
 ```
 
-## Working Methodology
+Each major folder has its own index. Instructor filenames and non-identical
+duplicates are retained as provenance; new curated files follow
+`week_nn_topic` naming.
 
-This repository is intentionally built piece by piece every week.
+## Quick start
 
-### Weekly Workflow
+Python 3.11–3.13 is recommended for broad scientific-package compatibility.
 
-1. Study current module materials from `instructor_materials/`.
-2. Re-derive and implement core optimization logic in `weekly_implementations/`.
-3. Run experiments, compare optimizer behavior, and document findings.
-4. Produce or update paper reviews in `literature_reviews/`.
-5. Consolidate reusable results toward `final_project/`.
-6. Publish incremental updates to maintain accountability and transparent progress.
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+jupyter lab
+```
 
-### Engineering and Research Standards
+The curated Weeks 5–9 do not download data and are designed to run on CPU.
 
-- prioritize from-scratch implementations before relying on high-level libraries;
-- keep experiments reproducible and clearly documented;
-- separate derivation, implementation, and analysis clearly;
-- write concise but technically precise notes suitable for later paper integration;
-- treat this repository as a research laboratory and a professional portfolio simultaneously.
+## Validate the guide
 
-## Mapping to Course Direction
+```bash
+python scripts/validate_repository.py
+python scripts/execute_curated_notebooks.py
+```
 
-Based on the current instructor materials and syllabus, this repository is aligned with the progression from:
+The first command checks notebook JSON, code syntax, required sections, literature
+reviews, and folder indexes. The second executes every curated Week 5–9 code cell
+in order in an isolated Python process.
 
-- foundational optimization mathematics,
-- Gradient Descent theory and implementation,
-- stochastic and momentum-based methods,
-- adaptive optimizers,
-- convex and constrained optimization,
-- non-convex deep-learning optimization,
-- and applied studies in computer vision and NLP optimization settings.
+`scripts/build_course_guide.py` is the source-of-truth generator for the curated
+notebooks, reviews, indexes, and validation utilities. Edit the generator before
+regenerating those files.
 
-## Current Status and Growth Plan
+## Research and reproducibility standards
 
-The repository is in active development throughout the semester.
-Each module contributes new artifacts, and all weekly outputs are designed to accumulate into a high-quality, publication-ready final research paper.
+1. State the objective, assumptions, and evaluation metric before comparing methods.
+2. Match initialization, data order, optimizer steps, tuning budget, and compute.
+3. Separate training loss, held-out performance, parameter behavior, and runtime.
+4. Report repeated seeds with center and dispersion; do not select on the test set.
+5. Label publication status and prefer official proceedings or journal sources.
+6. Treat a small notebook experiment as a mechanism test, not a universal ranking.
 
-## Intended Audience
+Raw datasets belong in ignored `data/` directories. Checkpoints and generated
+experiment outputs should remain outside the course-source path unless they are
+small, documented evidence required by a notebook.
 
-This repository is useful for:
+## Important provenance note
 
-- researchers and graduate students interested in optimizer internals;
-- engineers who want practical, transparent optimization implementations;
-- recruiters and technical evaluators seeking evidence of deep ML foundations;
-- practitioners who value rigorous theory-to-code traceability.
+The formal syllabus names convex optimization, constrained optimization, nonconvex
+optimization, and regularized regression after the adaptive-method modules. The
+available delivered notebooks instead continue with AdamW strategy, CNNs,
+sequences, and generative models. Both records are preserved in the
+[course map](docs/course_map.md); future convex/constrained materials should be
+added as explicitly labeled extensions.
+
+## Final project
+
+The final study investigates representation-maturity-dependent optimizer behavior
+for multimodal, imbalanced ISIC 2024 classification. Start with the
+[final-project index](final_project/README.md) and the
+[multimodal optimizer-dynamics review](literature_reviews/frontier_multimodal_optimizer_dynamics.md).
+
+## Scope
+
+This is an academic guide and research workspace, not a claim that one optimizer
+is universally best. Results are conditional on data, model, representation,
+regularization, schedule, tuning budget, evaluation design, and random variation.
