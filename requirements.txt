@@ -1,8 +1,21 @@
-# ECE 567 notebooks (e.g. Module 5 PyTorch labs). Use with a venv:
-#   python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
-torch>=2.0
-torchvision
-torchaudio
-numpy
-matplotlib
-scikit-learn
+# Core environment for the ECE 567 course guide.
+# Python 3.11-3.13 is recommended for broad package compatibility.
+numpy>=1.26
+scipy>=1.11
+pandas>=2.1
+matplotlib>=3.8
+seaborn>=0.13
+scikit-learn>=1.4
+torch>=2.2
+torchvision>=0.17
+torchaudio>=2.2
+
+# Notebook authoring and reproducible execution.
+jupyterlab>=4.1
+ipykernel>=6.29
+nbformat>=5.10
+nbclient>=0.10
+
+# Used by optional instructor/final-project workflows.
+optuna>=3.6
+plotly>=5.20

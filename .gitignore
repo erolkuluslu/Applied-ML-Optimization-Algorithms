@@ -78,17 +78,31 @@ venv.bak/
 .DS_Store
 Thumbs.db
 
-# Large dataset files
-*.csv
+# Raw/downloaded data. Keep small, documented result tables trackable.
+data/
+**/data/
+instructor_materials/data/
 *.zip
 *.tar.gz
 *.tar
 *.gz
-*.dat
 
-# Model checkpoints and large binaries (optional; uncomment if needed)
-# *.pkl
-# *.pickle
-# *.h5
-# *.pt
-# *.pth
+# Generated experiment artifacts
+**/outputs/
+**/artifacts/
+**/runs/
+wandb/
+mlruns/
+
+# Model checkpoints and large binaries
+*.pkl
+*.pickle
+*.joblib
+*.h5
+*.ckpt
+*.pt
+*.pth
+
+# Local notebook/PDF rendering
+*_rendered/
+*.nbconvert.ipynb
