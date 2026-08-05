@@ -1,0 +1,1409 @@
+{
+  "metadata": {
+    "seed": 567,
+    "device": "mps",
+    "train_batch_size": 256,
+    "eval_batch_size": 512,
+    "problem2_epochs": 20,
+    "problem3_epochs": 15
+  },
+  "problem1": {
+    "history": [
+      {
+        "iteration": 0,
+        "x": 10.0,
+        "loss": 64.0,
+        "effective_lr": NaN,
+        "gradient": 16.0
+      },
+      {
+        "iteration": 1,
+        "x": 9.000000000625,
+        "loss": 49.00000000875001,
+        "effective_lr": 0.0624999999609375,
+        "gradient": 14.000000001250001
+      },
+      {
+        "iteration": 2,
+        "x": 8.341495393032917,
+        "loss": 40.21456381985771,
+        "effective_lr": 0.04703604339523488,
+        "gradient": 12.682990786065833
+      },
+      {
+        "iteration": 3,
+        "x": 7.829174984537447,
+        "loss": 33.97928100035715,
+        "effective_lr": 0.040394290048553105,
+        "gradient": 11.658349969074894
+      },
+      {
+        "iteration": 4,
+        "x": 7.403124258144048,
+        "loss": 29.19375174894467,
+        "effective_lr": 0.03654468492741657,
+        "gradient": 10.806248516288097
+      },
+      {
+        "iteration": 5,
+        "x": 7.035817623068992,
+        "loss": 25.359459132812226,
+        "effective_lr": 0.03399020802838478,
+        "gradient": 10.071635246137983
+      },
+      {
+        "iteration": 6,
+        "x": 6.711933695957521,
+        "loss": 22.202319155099907,
+        "effective_lr": 0.03215802788684837,
+        "gradient": 9.423867391915042
+      },
+      {
+        "iteration": 7,
+        "x": 6.421906414610741,
+        "loss": 19.553256339575622,
+        "effective_lr": 0.030775823691619582,
+        "gradient": 8.843812829221482
+      },
+      {
+        "iteration": 8,
+        "x": 6.159284477849209,
+        "loss": 17.299647367677366,
+        "effective_lr": 0.029695555732905703,
+        "gradient": 8.318568955698417
+      },
+      {
+        "iteration": 9,
+        "x": 5.919468527856871,
+        "loss": 15.362233540860508,
+        "effective_lr": 0.028828991052368146,
+        "gradient": 7.8389370557137426
+      },
+      {
+        "iteration": 10,
+        "x": 5.69903856831053,
+        "loss": 13.682886329848817,
+        "effective_lr": 0.028119878751376285,
+        "gradient": 7.39807713662106
+      },
+      {
+        "iteration": 11,
+        "x": 5.495366099421608,
+        "loss": 12.217584168985823,
+        "effective_lr": 0.0275304602976803,
+        "gradient": 6.990732198843215
+      },
+      {
+        "iteration": 12,
+        "x": 5.306376301365805,
+        "loss": 10.932124246233425,
+        "effective_lr": 0.027034335271357585,
+        "gradient": 6.612752602731611
+      },
+      {
+        "iteration": 13,
+        "x": 5.130394926487089,
+        "loss": 9.799372395776107,
+        "effective_lr": 0.026612423819699787,
+        "gradient": 6.2607898529741774
+      },
+      {
+        "iteration": 14,
+        "x": 4.966045724751772,
+        "loss": 8.797427241318264,
+        "effective_lr": 0.02625055393885215,
+        "gradient": 5.9320914495035435
+      },
+      {
+        "iteration": 15,
+        "x": 4.812179410792824,
+        "loss": 7.908353038487075,
+        "effective_lr": 0.025937953800733306,
+        "gradient": 5.624358821585648
+      },
+      {
+        "iteration": 16,
+        "x": 4.667823077878167,
+        "loss": 7.117279974859336,
+        "effective_lr": 0.025666273702281167,
+        "gradient": 5.335646155756335
+      },
+      {
+        "iteration": 17,
+        "x": 4.532143299553752,
+        "loss": 6.411749689474963,
+        "effective_lr": 0.025428931072956875,
+        "gradient": 5.064286599107504
+      },
+      {
+        "iteration": 18,
+        "x": 4.404418650911618,
+        "loss": 5.7812290488516425,
+        "effective_lr": 0.02522065964130939,
+        "gradient": 4.808837301823235
+      },
+      {
+        "iteration": 19,
+        "x": 4.284018869881702,
+        "loss": 5.216742197975687,
+        "effective_lr": 0.02503719162722908,
+        "gradient": 4.568037739763405
+      },
+      {
+        "iteration": 20,
+        "x": 4.170388798835602,
+        "loss": 4.710587538111049,
+        "effective_lr": 0.024875028955427408,
+        "gradient": 4.340777597671204
+      },
+      {
+        "iteration": 21,
+        "x": 4.0630358323598,
+        "loss": 4.256116845600491,
+        "effective_lr": 0.024731275459354534,
+        "gradient": 4.1260716647196
+      },
+      {
+        "iteration": 22,
+        "x": 3.961519979665489,
+        "loss": 3.8475606306269015,
+        "effective_lr": 0.024603511752433305,
+        "gradient": 3.9230399593309784
+      },
+      {
+        "iteration": 23,
+        "x": 3.865445905970412,
+        "loss": 3.47988842810177,
+        "effective_lr": 0.02448970051058605,
+        "gradient": 3.7308918119408236
+      },
+      {
+        "iteration": 24,
+        "x": 3.774456491894069,
+        "loss": 3.148695841625006,
+        "effective_lr": 0.024388113797652614,
+        "gradient": 3.5489129837881377
+      },
+      {
+        "iteration": 25,
+        "x": 3.6882275714522867,
+        "loss": 2.850112333011685,
+        "effective_lr": 0.024297276612778643,
+        "gradient": 3.3764551429045735
+      },
+      {
+        "iteration": 26,
+        "x": 3.6064635952443593,
+        "loss": 2.5807252828454335,
+        "effective_lr": 0.024215922542240694,
+        "gradient": 3.2129271904887187
+      },
+      {
+        "iteration": 27,
+        "x": 3.5288940272338003,
+        "loss": 2.3375169465111885,
+        "effective_lr": 0.02414295855822367,
+        "gradient": 3.0577880544676006
+      },
+      {
+        "iteration": 28,
+        "x": 3.455270328572772,
+        "loss": 2.1178117292243037,
+        "effective_lr": 0.024077436810396313,
+        "gradient": 2.9105406571455443
+      },
+      {
+        "iteration": 29,
+        "x": 3.3853634151828023,
+        "loss": 1.9192317921269577,
+        "effective_lr": 0.024018531821001877,
+        "gradient": 2.7707268303656045
+      },
+      {
+        "iteration": 30,
+        "x": 3.3189615006590865,
+        "loss": 1.7396594402208692,
+        "effective_lr": 0.023965521896994097,
+        "gradient": 2.637923001318173
+      },
+      {
+        "iteration": 31,
+        "x": 3.2558682548436075,
+        "loss": 1.5772050735239276,
+        "effective_lr": 0.023917773863737245,
+        "gradient": 2.511736509687215
+      },
+      {
+        "iteration": 32,
+        "x": 3.195901222744729,
+        "loss": 1.430179734562337,
+        "effective_lr": 0.023874730437527514,
+        "gradient": 2.391802445489458
+      },
+      {
+        "iteration": 33,
+        "x": 3.138890459524422,
+        "loss": 1.2970714787957487,
+        "effective_lr": 0.023835899711458074,
+        "gradient": 2.277780919048844
+      },
+      {
+        "iteration": 34,
+        "x": 3.0846773458588936,
+        "loss": 1.1765249446194943,
+        "effective_lr": 0.023800846346613003,
+        "gradient": 2.1693546917177873
+      },
+      {
+        "iteration": 35,
+        "x": 3.033113554706617,
+        "loss": 1.0673236169185412,
+        "effective_lr": 0.023769184149156634,
+        "gradient": 2.0662271094132336
+      },
+      {
+        "iteration": 36,
+        "x": 2.9840601458315996,
+        "loss": 0.968374370614109,
+        "effective_lr": 0.023740569781289616,
+        "gradient": 1.9681202916631992
+      },
+      {
+        "iteration": 37,
+        "x": 2.937386768656657,
+        "loss": 0.8786939540525687,
+        "effective_lr": 0.02371469740576701,
+        "gradient": 1.874773537313314
+      },
+      {
+        "iteration": 38,
+        "x": 2.8929709574063707,
+        "loss": 0.79739713077125,
+        "effective_lr": 0.02369129410368011,
+        "gradient": 1.7859419148127413
+      },
+      {
+        "iteration": 39,
+        "x": 2.8506975052271155,
+        "loss": 0.7236862453996391,
+        "effective_lr": 0.023670115936378276,
+        "gradient": 1.701395010454231
+      },
+      {
+        "iteration": 40,
+        "x": 2.81045790618254,
+        "loss": 0.656842017693787,
+        "effective_lr": 0.02365094454687061,
+        "gradient": 1.6209158123650802
+      },
+      {
+        "iteration": 41,
+        "x": 2.7721498558249804,
+        "loss": 0.5962153998505384,
+        "effective_lr": 0.023633584215372903,
+        "gradient": 1.5442997116499608
+      },
+      {
+        "iteration": 42,
+        "x": 2.735676802519702,
+        "loss": 0.5412203577656127,
+        "effective_lr": 0.023617859299027957,
+        "gradient": 1.471353605039404
+      },
+      {
+        "iteration": 43,
+        "x": 2.7009475429143253,
+        "loss": 0.4913274579176301,
+        "effective_lr": 0.02360361199811422,
+        "gradient": 1.4018950858286505
+      },
+      {
+        "iteration": 44,
+        "x": 2.6678758559509923,
+        "loss": 0.44605815896227075,
+        "effective_lr": 0.023590700400939548,
+        "gradient": 1.3357517119019846
+      },
+      {
+        "iteration": 45,
+        "x": 2.6363801706537267,
+        "loss": 0.40497972160126583,
+        "effective_lr": 0.023578996767609457,
+        "gradient": 1.2727603413074533
+      },
+      {
+        "iteration": 46,
+        "x": 2.606383263619665,
+        "loss": 0.3677006623980361,
+        "effective_lr": 0.023568386019356468,
+        "gradient": 1.2127665272393298
+      },
+      {
+        "iteration": 47,
+        "x": 2.5778119827256463,
+        "loss": 0.3338666873813425,
+        "effective_lr": 0.023558764405426397,
+        "gradient": 1.1556239654512925
+      },
+      {
+        "iteration": 48,
+        "x": 2.5505969940512787,
+        "loss": 0.30315704985830383,
+        "effective_lr": 0.0235500383238761,
+        "gradient": 1.1011939881025574
+      },
+      {
+        "iteration": 49,
+        "x": 2.5246725494323212,
+        "loss": 0.2752812841278116,
+        "effective_lr": 0.02354212327623325,
+        "gradient": 1.0493450988646424
+      },
+      {
+        "iteration": 50,
+        "x": 2.499976272407277,
+        "loss": 0.24997627297027591,
+        "effective_lr": 0.02353494293894811,
+        "gradient": 0.9999525448145539
+      },
+      {
+        "iteration": 51,
+        "x": 2.47644896061616,
+        "loss": 0.22700361207221942,
+        "effective_lr": 0.02352842833704698,
+        "gradient": 0.9528979212323199
+      },
+      {
+        "iteration": 52,
+        "x": 2.4540344029623,
+        "loss": 0.20614723907333232,
+        "effective_lr": 0.023522517107469998,
+        "gradient": 0.9080688059246
+      },
+      {
+        "iteration": 53,
+        "x": 2.4326792100629406,
+        "loss": 0.18721129882069043,
+        "effective_lr": 0.023517152841315156,
+        "gradient": 0.8653584201258813
+      },
+      {
+        "iteration": 54,
+        "x": 2.412332656698212,
+        "loss": 0.1700182197798057,
+        "effective_lr": 0.02351228449567649,
+        "gradient": 0.8246653133964239
+      },
+      {
+        "iteration": 55,
+        "x": 2.3929465351257178,
+        "loss": 0.15440697946730708,
+        "effective_lr": 0.023507865867004134,
+        "gradient": 0.7858930702514355
+      },
+      {
+        "iteration": 56,
+        "x": 2.374475018263528,
+        "loss": 0.14023153930346943,
+        "effective_lr": 0.02350385511896693,
+        "gradient": 0.7489500365270558
+      },
+      {
+        "iteration": 57,
+        "x": 2.3568745318611892,
+        "loss": 0.1273594314911426,
+        "effective_lr": 0.023500214358695558,
+        "gradient": 0.7137490637223785
+      },
+      {
+        "iteration": 58,
+        "x": 2.3401036348793127,
+        "loss": 0.11567048245812117,
+        "effective_lr": 0.023496909256051572,
+        "gradient": 0.6802072697586254
+      },
+      {
+        "iteration": 59,
+        "x": 2.3241229073856933,
+        "loss": 0.10505565909215431,
+        "effective_lr": 0.02349390870122631,
+        "gradient": 0.6482458147713865
+      },
+      {
+        "iteration": 60,
+        "x": 2.308894845351788,
+        "loss": 0.09541602548490502,
+        "effective_lr": 0.023491184496540977,
+        "gradient": 0.6177896907035763
+      },
+      {
+        "iteration": 61,
+        "x": 2.294383761799385,
+        "loss": 0.08666179921115713,
+        "effective_lr": 0.02348871107880888,
+        "gradient": 0.5887675235987704
+      },
+      {
+        "iteration": 62,
+        "x": 2.280555693804841,
+        "loss": 0.07871149732631544,
+        "effective_lr": 0.023486465269045555,
+        "gradient": 0.5611113876096816
+      },
+      {
+        "iteration": 63,
+        "x": 2.2673783149185702,
+        "loss": 0.07149116328869454,
+        "effective_lr": 0.0234844260466815,
+        "gradient": 0.5347566298371405
+      },
+      {
+        "iteration": 64,
+        "x": 2.2548208526015348,
+        "loss": 0.0649336669205729,
+        "effective_lr": 0.023482574345753668,
+        "gradient": 0.5096417052030695
+      },
+      {
+        "iteration": 65,
+        "x": 2.2428540103191525,
+        "loss": 0.0589780703280951,
+        "effective_lr": 0.023480892870833242,
+        "gradient": 0.4857080206383051
+      },
+      {
+        "iteration": 66,
+        "x": 2.231449893967113,
+        "loss": 0.05356905341738738,
+        "effective_lr": 0.02347936593069339,
+        "gradient": 0.4628997879342256
+      },
+      {
+        "iteration": 67,
+        "x": 2.2205819423336024,
+        "loss": 0.048656393283664556,
+        "effective_lr": 0.02347797928793706,
+        "gradient": 0.4411638846672048
+      },
+      {
+        "iteration": 68,
+        "x": 2.210224861329013,
+        "loss": 0.04419449232080286,
+        "effective_lr": 0.02347672002299558,
+        "gradient": 0.4204497226580264
+      },
+      {
+        "iteration": 69,
+        "x": 2.2003545617377385,
+        "loss": 0.040141950409121385,
+        "effective_lr": 0.02347557641107684,
+        "gradient": 0.40070912347547694
+      },
+      {
+        "iteration": 70,
+        "x": 2.1909481002675846,
+        "loss": 0.03646117699579943,
+        "effective_lr": 0.023474537810790633,
+        "gradient": 0.38189620053516915
+      },
+      {
+        "iteration": 71,
+        "x": 2.1819836236909533,
+        "loss": 0.03311803929169077,
+        "effective_lr": 0.023473594563310506,
+        "gradient": 0.36396724738190667
+      },
+      {
+        "iteration": 72,
+        "x": 2.1734403158885915,
+        "loss": 0.030081543175534797,
+        "effective_lr": 0.023472737901048497,
+        "gradient": 0.3468806317771831
+      },
+      {
+        "iteration": 73,
+        "x": 2.165298347621598,
+        "loss": 0.027323543726430977,
+        "effective_lr": 0.023471959864923186,
+        "gradient": 0.33059669524319624
+      },
+      {
+        "iteration": 74,
+        "x": 2.157538828870744,
+        "loss": 0.024818482601965286,
+        "effective_lr": 0.023471253229394185,
+        "gradient": 0.31507765774148844
+      },
+      {
+        "iteration": 75,
+        "x": 2.1501437635941953,
+        "loss": 0.022543149746229396,
+        "effective_lr": 0.02347061143451892,
+        "gradient": 0.3002875271883907
+      },
+      {
+        "iteration": 76,
+        "x": 2.1430960067655738,
+        "loss": 0.020476467152253264,
+        "effective_lr": 0.02347002852436147,
+        "gradient": 0.28619201353114754
+      },
+      {
+        "iteration": 77,
+        "x": 2.13637922356411,
+        "loss": 0.018599292619949637,
+        "effective_lr": 0.02346949909114936,
+        "gradient": 0.2727584471282203
+      },
+      {
+        "iteration": 78,
+        "x": 2.1299778505975353,
+        "loss": 0.016894241645955432,
+        "effective_lr": 0.02346901822463334,
+        "gradient": 0.2599557011950706
+      },
+      {
+        "iteration": 79,
+        "x": 2.1238770590464466,
+        "loss": 0.01534552575799708,
+        "effective_lr": 0.023468581466158524,
+        "gradient": 0.24775411809289327
+      },
+      {
+        "iteration": 80,
+        "x": 2.118062719626257,
+        "loss": 0.013938805765548068,
+        "effective_lr": 0.023468184767002655,
+        "gradient": 0.23612543925251384
+      },
+      {
+        "iteration": 81,
+        "x": 2.1125213692695626,
+        "loss": 0.012661058542296821,
+        "effective_lr": 0.023467824450580408,
+        "gradient": 0.22504273853912515
+      },
+      {
+        "iteration": 82,
+        "x": 2.107240179437932,
+        "loss": 0.011500456085880018,
+        "effective_lr": 0.023467497178150963,
+        "gradient": 0.21448035887586414
+      },
+      {
+        "iteration": 83,
+        "x": 2.102206925977772,
+        "loss": 0.010446255717825537,
+        "effective_lr": 0.023467199917700975,
+        "gradient": 0.20441385195554407
+      },
+      {
+        "iteration": 84,
+        "x": 2.0974099604401317,
+        "loss": 0.009488700392948246,
+        "effective_lr": 0.02346692991570617,
+        "gradient": 0.19481992088026345
+      },
+      {
+        "iteration": 85,
+        "x": 2.0928381827891074,
+        "loss": 0.008618928183583563,
+        "effective_lr": 0.023466684671503087,
+        "gradient": 0.18567636557821476
+      },
+      {
+        "iteration": 86,
+        "x": 2.088481015427931,
+        "loss": 0.007828890091158058,
+        "effective_lr": 0.02346646191402788,
+        "gradient": 0.17696203085586237
+      },
+      {
+        "iteration": 87,
+        "x": 2.084328378475939,
+        "loss": 0.007111275416381346,
+        "effective_lr": 0.02346625958070208,
+        "gradient": 0.16865675695187843
+      },
+      {
+        "iteration": 88,
+        "x": 2.0803706662334167,
+        "loss": 0.0064594439908036705,
+        "effective_lr": 0.023466075798265876,
+        "gradient": 0.16074133246683342
+      },
+      {
+        "iteration": 89,
+        "x": 2.0765987247748505,
+        "loss": 0.005867364637133221,
+        "effective_lr": 0.02346590886537827,
+        "gradient": 0.15319744954970105
+      },
+      {
+        "iteration": 90,
+        "x": 2.073003830614417,
+        "loss": 0.0053295592843785045,
+        "effective_lr": 0.023465757236820425,
+        "gradient": 0.14600766122883435
+      },
+      {
+        "iteration": 91,
+        "x": 2.0695776703906,
+        "loss": 0.004841052216982611,
+        "effective_lr": 0.02346561950915373,
+        "gradient": 0.1391553407812003
+      },
+      {
+        "iteration": 92,
+        "x": 2.0663123215196975,
+        "loss": 0.00439732398533188,
+        "effective_lr": 0.0234654944076981,
+        "gradient": 0.13262464303939492
+      },
+      {
+        "iteration": 93,
+        "x": 2.0632002337706683,
+        "loss": 0.0039942695486674396,
+        "effective_lr": 0.023465380774708472,
+        "gradient": 0.1264004675413366
+      },
+      {
+        "iteration": 94,
+        "x": 2.0602342117162693,
+        "loss": 0.003628160261079927,
+        "effective_lr": 0.02346527755863885,
+        "gradient": 0.12046842343253861
+      },
+      {
+        "iteration": 95,
+        "x": 2.057407398017799,
+        "loss": 0.0032956093471741,
+        "effective_lr": 0.023465183804393577,
+        "gradient": 0.1148147960355983
+      },
+      {
+        "iteration": 96,
+        "x": 2.0547132575029785,
+        "loss": 0.00299354054658707,
+        "effective_lr": 0.023465098644474762,
+        "gradient": 0.10942651500595701
+      },
+      {
+        "iteration": 97,
+        "x": 2.05214556199857,
+        "loss": 0.002719159636146884,
+        "effective_lr": 0.02346502129094322,
+        "gradient": 0.10429112399713958
+      },
+      {
+        "iteration": 98,
+        "x": 2.0496983758813094,
+        "loss": 0.002469928565240309,
+        "effective_lr": 0.023464951028118117,
+        "gradient": 0.09939675176261886
+      },
+      {
+        "iteration": 99,
+        "x": 2.047366042312562,
+        "loss": 0.002243541964355167,
+        "effective_lr": 0.023464887205947114,
+        "gradient": 0.09473208462512428
+      },
+      {
+        "iteration": 100,
+        "x": 2.045143170123854,
+        "loss": 0.0020379058088311197,
+        "effective_lr": 0.02346482923398545,
+        "gradient": 0.0902863402477081
+      }
+    ],
+    "final_x": 2.045143170123854,
+    "final_loss": 0.0020379058088311197,
+    "initial_effective_lr": 0.0624999999609375,
+    "final_effective_lr": 0.02346482923398545,
+    "analysis": "The effective learning rate falls from approximately 0.0625 at the first step to 0.0235 by iteration 100. This is the defining AdaGrad behavior: as the running sum of squared gradients grows, the update scale shrinks. Starting from x = 10, the method moves rapidly toward the optimum and then slows down as it gets closer, finishing at x \u2248 2.0451 with loss \u2248 0.002038. The plots therefore show fast initial progress followed by increasingly cautious refinement, which is exactly what we expect from AdaGrad.",
+    "figure_path": "outputs/problem1_adagrad_dynamics.png",
+    "history_csv": "outputs/problem1_adagrad_history.csv"
+  },
+  "problem2": {
+    "experiments": {
+      "SGD_Momentum": {
+        "label": "SGD with Momentum",
+        "optimizer_name": "SGD",
+        "optimizer_kwargs": {
+          "lr": 0.01,
+          "momentum": 0.9
+        },
+        "train_loss": [
+          0.909087,
+          0.454194,
+          0.389661,
+          0.353973,
+          0.328265,
+          0.308848,
+          0.299108,
+          0.28448,
+          0.274939,
+          0.264434,
+          0.257708,
+          0.249794,
+          0.242522,
+          0.23408,
+          0.226086,
+          0.223292,
+          0.216045,
+          0.209798,
+          0.205723,
+          0.199627
+        ],
+        "val_loss": [
+          0.507031,
+          0.422392,
+          0.381242,
+          0.347489,
+          0.348846,
+          0.338513,
+          0.319831,
+          0.295738,
+          0.286827,
+          0.284744,
+          0.288798,
+          0.282334,
+          0.269047,
+          0.272534,
+          0.260464,
+          0.262306,
+          0.259237,
+          0.254392,
+          0.256606,
+          0.249324
+        ],
+        "val_acc": [
+          0.8153,
+          0.8454,
+          0.8605,
+          0.8741,
+          0.869,
+          0.8783,
+          0.8804,
+          0.8916,
+          0.8973,
+          0.8952,
+          0.8938,
+          0.8977,
+          0.8998,
+          0.9018,
+          0.9033,
+          0.9047,
+          0.905,
+          0.9054,
+          0.9062,
+          0.9103
+        ],
+        "elapsed_seconds": 119.82,
+        "final_train_loss": 0.199627,
+        "final_val_loss": 0.249324,
+        "final_val_acc": 0.9103,
+        "generalization_gap": 0.049697
+      },
+      "Adam": {
+        "label": "Adam",
+        "optimizer_name": "Adam",
+        "optimizer_kwargs": {
+          "lr": 0.001
+        },
+        "train_loss": [
+          0.634927,
+          0.387545,
+          0.332176,
+          0.300673,
+          0.279614,
+          0.261244,
+          0.24757,
+          0.230798,
+          0.219085,
+          0.206065,
+          0.197159,
+          0.18664,
+          0.180189,
+          0.172181,
+          0.160192,
+          0.150506,
+          0.145248,
+          0.135853,
+          0.134417,
+          0.126374
+        ],
+        "val_loss": [
+          0.457233,
+          0.348977,
+          0.317149,
+          0.286681,
+          0.277057,
+          0.283557,
+          0.252928,
+          0.255885,
+          0.248813,
+          0.237915,
+          0.244377,
+          0.238325,
+          0.221975,
+          0.233613,
+          0.224505,
+          0.234127,
+          0.234398,
+          0.240462,
+          0.240936,
+          0.236943
+        ],
+        "val_acc": [
+          0.8311,
+          0.8761,
+          0.8842,
+          0.896,
+          0.9004,
+          0.8952,
+          0.9076,
+          0.9079,
+          0.9075,
+          0.909,
+          0.9095,
+          0.9157,
+          0.919,
+          0.9184,
+          0.9175,
+          0.9145,
+          0.9184,
+          0.9185,
+          0.9129,
+          0.9195
+        ],
+        "elapsed_seconds": 117.67,
+        "final_train_loss": 0.126374,
+        "final_val_loss": 0.236943,
+        "final_val_acc": 0.9195,
+        "generalization_gap": 0.110569
+      },
+      "AdamW": {
+        "label": "AdamW",
+        "optimizer_name": "AdamW",
+        "optimizer_kwargs": {
+          "lr": 0.001,
+          "weight_decay": 0.01
+        },
+        "train_loss": [
+          0.644116,
+          0.387254,
+          0.330477,
+          0.301831,
+          0.282265,
+          0.262258,
+          0.247442,
+          0.234812,
+          0.221185,
+          0.211012,
+          0.199999,
+          0.191232,
+          0.180462,
+          0.171757,
+          0.164042,
+          0.157145,
+          0.148976,
+          0.141749,
+          0.132154,
+          0.125075
+        ],
+        "val_loss": [
+          0.44492,
+          0.345321,
+          0.313009,
+          0.293071,
+          0.295908,
+          0.272658,
+          0.269264,
+          0.265693,
+          0.256242,
+          0.242447,
+          0.248453,
+          0.235095,
+          0.230081,
+          0.23367,
+          0.244524,
+          0.235413,
+          0.225438,
+          0.246485,
+          0.237493,
+          0.229603
+        ],
+        "val_acc": [
+          0.8361,
+          0.8751,
+          0.8848,
+          0.8934,
+          0.8897,
+          0.9018,
+          0.9008,
+          0.9028,
+          0.9044,
+          0.9105,
+          0.9077,
+          0.9135,
+          0.9154,
+          0.9161,
+          0.9111,
+          0.9137,
+          0.9181,
+          0.9124,
+          0.9162,
+          0.92
+        ],
+        "elapsed_seconds": 117.45,
+        "final_train_loss": 0.125075,
+        "final_val_loss": 0.229603,
+        "final_val_acc": 0.92,
+        "generalization_gap": 0.104528
+      }
+    },
+    "best_final_key": "AdamW",
+    "fastest_key": "Adam",
+    "best_gap_key": "SGD_Momentum",
+    "best_adaptive_key": "AdamW",
+    "analysis": "Adam converged fastest, reaching 97% of its own final validation accuracy by epoch 4. AdamW achieved the best final validation accuracy (0.9200), while SGD with Momentum produced the smallest final train-vs-validation loss gap (0.0497). For this Fashion-MNIST CNN, I would recommend AdamW because it combines strong final accuracy with stable validation behavior across the full 20-epoch run.",
+    "summary_csv": "outputs/problem2_optimizer_summary.csv",
+    "loss_figure": "outputs/problem2_loss_curves.png",
+    "accuracy_figure": "outputs/problem2_val_accuracy.png"
+  },
+  "problem3": {
+    "base_optimizer_key": "AdamW",
+    "beta1_experiment": {
+      "runs": {
+        "0.8000": {
+          "label": "AdamW (beta1=0.8)",
+          "optimizer_name": "AdamW",
+          "optimizer_kwargs": {
+            "lr": 0.001,
+            "betas": [
+              0.8,
+              0.999
+            ],
+            "weight_decay": 0.01
+          },
+          "train_loss": [
+            0.63063,
+            0.385093,
+            0.331964,
+            0.29598,
+            0.273779,
+            0.254483,
+            0.236428,
+            0.222368,
+            0.210587,
+            0.19921,
+            0.187399,
+            0.179649,
+            0.171447,
+            0.160944,
+            0.15331
+          ],
+          "val_loss": [
+            0.429135,
+            0.418901,
+            0.33142,
+            0.3005,
+            0.282423,
+            0.292666,
+            0.260086,
+            0.279793,
+            0.261987,
+            0.252187,
+            0.251163,
+            0.242473,
+            0.226309,
+            0.253209,
+            0.232252
+          ],
+          "val_acc": [
+            0.8466,
+            0.8447,
+            0.8745,
+            0.8861,
+            0.8965,
+            0.893,
+            0.9042,
+            0.8952,
+            0.9025,
+            0.9097,
+            0.9078,
+            0.9119,
+            0.9164,
+            0.908,
+            0.9158
+          ],
+          "elapsed_seconds": 89.56,
+          "final_train_loss": 0.15331,
+          "final_val_loss": 0.232252,
+          "final_val_acc": 0.9158,
+          "generalization_gap": 0.078942
+        },
+        "0.9000": {
+          "label": "AdamW (beta1=0.9)",
+          "optimizer_name": "AdamW",
+          "optimizer_kwargs": {
+            "lr": 0.001,
+            "betas": [
+              0.9,
+              0.999
+            ],
+            "weight_decay": 0.01
+          },
+          "train_loss": [
+            0.670237,
+            0.39504,
+            0.337333,
+            0.306406,
+            0.282317,
+            0.272959,
+            0.25154,
+            0.23806,
+            0.228997,
+            0.21918,
+            0.206764,
+            0.196924,
+            0.186509,
+            0.179251,
+            0.169653
+          ],
+          "val_loss": [
+            0.428778,
+            0.384446,
+            0.322941,
+            0.315983,
+            0.298574,
+            0.28289,
+            0.276809,
+            0.273228,
+            0.247553,
+            0.245879,
+            0.25299,
+            0.236892,
+            0.244047,
+            0.238505,
+            0.228391
+          ],
+          "val_acc": [
+            0.8439,
+            0.8619,
+            0.8804,
+            0.8826,
+            0.8905,
+            0.8964,
+            0.902,
+            0.8999,
+            0.9098,
+            0.91,
+            0.9055,
+            0.916,
+            0.9119,
+            0.914,
+            0.9188
+          ],
+          "elapsed_seconds": 87.82,
+          "final_train_loss": 0.169653,
+          "final_val_loss": 0.228391,
+          "final_val_acc": 0.9188,
+          "generalization_gap": 0.058738
+        },
+        "0.9500": {
+          "label": "AdamW (beta1=0.95)",
+          "optimizer_name": "AdamW",
+          "optimizer_kwargs": {
+            "lr": 0.001,
+            "betas": [
+              0.95,
+              0.999
+            ],
+            "weight_decay": 0.01
+          },
+          "train_loss": [
+            0.695466,
+            0.402476,
+            0.34752,
+            0.322239,
+            0.292935,
+            0.274351,
+            0.259249,
+            0.246471,
+            0.228332,
+            0.221423,
+            0.211862,
+            0.200661,
+            0.195366,
+            0.186912,
+            0.175705
+          ],
+          "val_loss": [
+            0.452856,
+            0.394094,
+            0.345711,
+            0.324915,
+            0.301863,
+            0.303504,
+            0.283535,
+            0.269447,
+            0.253565,
+            0.277181,
+            0.274324,
+            0.257476,
+            0.251558,
+            0.245385,
+            0.255489
+          ],
+          "val_acc": [
+            0.8371,
+            0.8523,
+            0.8762,
+            0.8825,
+            0.8879,
+            0.8867,
+            0.895,
+            0.8998,
+            0.9084,
+            0.9015,
+            0.8991,
+            0.908,
+            0.9068,
+            0.915,
+            0.9075
+          ],
+          "elapsed_seconds": 90.95,
+          "final_train_loss": 0.175705,
+          "final_val_loss": 0.255489,
+          "final_val_acc": 0.9075,
+          "generalization_gap": 0.079784
+        }
+      },
+      "best_key": "0.9000",
+      "analysis": "In the beta1 sweep using AdamW, the strongest curve came from AdamW (beta1=0.9) with peak validation accuracy 0.9188. Lower beta1 values adapt more quickly but tend to produce noisier trajectories, whereas higher values smooth the updates but can slow the response to new gradient information.",
+      "figure_path": "outputs/problem3_beta1_val_accuracy.png",
+      "summary_csv": "outputs/problem3_beta1_summary.csv"
+    },
+    "beta2_experiment": {
+      "runs": {
+        "0.9000": {
+          "label": "AdamW (beta2=0.9)",
+          "optimizer_name": "AdamW",
+          "optimizer_kwargs": {
+            "lr": 0.001,
+            "betas": [
+              0.9,
+              0.9
+            ],
+            "weight_decay": 0.01
+          },
+          "train_loss": [
+            0.656276,
+            0.392131,
+            0.33567,
+            0.304247,
+            0.279038,
+            0.260477,
+            0.243139,
+            0.228578,
+            0.212985,
+            0.199777,
+            0.191103,
+            0.182873,
+            0.171606,
+            0.161524,
+            0.153085
+          ],
+          "val_loss": [
+            0.444011,
+            0.359792,
+            0.320631,
+            0.298445,
+            0.280436,
+            0.280786,
+            0.282621,
+            0.248944,
+            0.25132,
+            0.243568,
+            0.255314,
+            0.240592,
+            0.237979,
+            0.251776,
+            0.242492
+          ],
+          "val_acc": [
+            0.8425,
+            0.8675,
+            0.8852,
+            0.8928,
+            0.8978,
+            0.8991,
+            0.8967,
+            0.911,
+            0.9091,
+            0.9126,
+            0.9106,
+            0.9143,
+            0.9156,
+            0.9092,
+            0.9142
+          ],
+          "elapsed_seconds": 90.15,
+          "final_train_loss": 0.153085,
+          "final_val_loss": 0.242492,
+          "final_val_acc": 0.9142,
+          "generalization_gap": 0.089407
+        },
+        "0.9900": {
+          "label": "AdamW (beta2=0.99)",
+          "optimizer_name": "AdamW",
+          "optimizer_kwargs": {
+            "lr": 0.001,
+            "betas": [
+              0.9,
+              0.99
+            ],
+            "weight_decay": 0.01
+          },
+          "train_loss": [
+            0.666563,
+            0.406316,
+            0.351343,
+            0.316327,
+            0.291727,
+            0.273198,
+            0.250267,
+            0.237613,
+            0.219665,
+            0.21338,
+            0.201344,
+            0.190389,
+            0.180046,
+            0.172812,
+            0.16224
+          ],
+          "val_loss": [
+            0.434978,
+            0.375371,
+            0.345864,
+            0.317955,
+            0.293726,
+            0.284114,
+            0.262931,
+            0.258238,
+            0.255696,
+            0.246734,
+            0.284501,
+            0.248077,
+            0.248579,
+            0.238918,
+            0.252578
+          ],
+          "val_acc": [
+            0.8444,
+            0.8658,
+            0.8758,
+            0.8811,
+            0.8914,
+            0.8966,
+            0.9052,
+            0.9046,
+            0.9068,
+            0.9099,
+            0.893,
+            0.9064,
+            0.9058,
+            0.9136,
+            0.9107
+          ],
+          "elapsed_seconds": 90.78,
+          "final_train_loss": 0.16224,
+          "final_val_loss": 0.252578,
+          "final_val_acc": 0.9107,
+          "generalization_gap": 0.090338
+        },
+        "0.9999": {
+          "label": "AdamW (beta2=0.9999)",
+          "optimizer_name": "AdamW",
+          "optimizer_kwargs": {
+            "lr": 0.001,
+            "betas": [
+              0.9,
+              0.9999
+            ],
+            "weight_decay": 0.01
+          },
+          "train_loss": [
+            0.641198,
+            0.39357,
+            0.339777,
+            0.307908,
+            0.287775,
+            0.270306,
+            0.259489,
+            0.243479,
+            0.230606,
+            0.220663,
+            0.211548,
+            0.201101,
+            0.193921,
+            0.180379,
+            0.177034
+          ],
+          "val_loss": [
+            0.421803,
+            0.357214,
+            0.336486,
+            0.300909,
+            0.289572,
+            0.279632,
+            0.299943,
+            0.259067,
+            0.253887,
+            0.251176,
+            0.249534,
+            0.259257,
+            0.251486,
+            0.234724,
+            0.23795
+          ],
+          "val_acc": [
+            0.8472,
+            0.871,
+            0.8784,
+            0.8912,
+            0.8959,
+            0.896,
+            0.8909,
+            0.9062,
+            0.9078,
+            0.9079,
+            0.9102,
+            0.9088,
+            0.91,
+            0.9174,
+            0.9131
+          ],
+          "elapsed_seconds": 94.79,
+          "final_train_loss": 0.177034,
+          "final_val_loss": 0.23795,
+          "final_val_acc": 0.9131,
+          "generalization_gap": 0.060916
+        }
+      },
+      "best_key": "0.9999",
+      "analysis": "In the beta2 sweep using AdamW, the strongest curve came from AdamW (beta2=0.9999) with peak validation accuracy 0.9174. Lower beta2 values adapt more quickly but tend to produce noisier trajectories, whereas higher values smooth the updates but can slow the response to new gradient information.",
+      "figure_path": "outputs/problem3_beta2_val_accuracy.png",
+      "summary_csv": "outputs/problem3_beta2_summary.csv"
+    },
+    "analysis": "The adaptive-optimizer sensitivity study used AdamW because it was the stronger of Adam and AdamW in Problem 2. For beta1, the best-performing run used beta1=0.9, which balances momentum memory and responsiveness: smaller beta1 values react faster but can become noisy, while larger beta1 values keep longer memory and may converge more smoothly but more slowly. For beta2, the best result came from beta2=0.9999. This matches the theory that beta2 controls how quickly the adaptive denominator changes: very low values can overreact to short-term gradient spikes, while very high values such as 0.9999 retain so much history that the effective learning rate changes only very gradually."
+  },
+  "problem4": {
+    "citation": "Juntang Zhuang, Tommy Tang, Sekhar Tatikonda, Nicha Dvornek, Yifan Ding, Xenophon Papademetris, and James S. Duncan. \"AdaBelief Optimizer: Adapting Stepsizes by the Belief in Observed Gradients.\" Advances in Neural Information Processing Systems (NeurIPS), 2020.",
+    "pdf_link": "https://proceedings.neurips.cc/paper/2020/file/d9d4f495e875a2e075a1a4a6e1b9770f-Paper.pdf",
+    "analysis": "AdaBelief is attractive when I want Adam-like speed but worry about the generalization gap that sometimes appears with standard adaptive optimizers. Its update rule scales steps by the deviation of the observed gradient from the exponential moving average, so the optimizer becomes more conservative when the gradient signal is unreliable and more confident when the signal is predictable. That makes it especially appealing for noisy deep-learning workloads where optimization stability matters.\n\nA practical scenario where I would consider AdaBelief over Adam or AdamW is medium-scale vision or NLP training in which Adam converges quickly but validation performance stalls or becomes sensitive to tuning. In that setting, AdaBelief offers a good compromise: it usually keeps the rapid progress of adaptive methods, but its variance-aware denominator can produce behavior that is closer to SGD in later training, which may help with final generalization."
+  }
+}
