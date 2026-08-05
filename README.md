@@ -14,49 +14,62 @@ multimodal optimizer study.
 
 ## What this repository provides
 
+- original instructor Modules 1–9, syllabus PDF, intro deck, and study guide;
 - mathematical derivations connected to executable experiments;
 - from-scratch implementations of first-order, momentum, and adaptive methods;
 - CPU-safe Weeks 5–9 that complete the delivered instructor-notebook sequence;
-- nine literature reviews based on primary and official research sources;
+- nine literature reviews plus an instructor reading-list crosswalk;
 - an explicit distinction between peer-reviewed work and frontier preprints;
-- a final-project reading guide for imbalanced multimodal optimization;
+- homework notebooks (HW2, HW5, HW7) with referenced figures;
+- an ISIC 2024 final-project campaign, report package, and presentation notes;
 - validation scripts for notebook structure and top-to-bottom execution.
 
 ## Delivered learning path
 
 | Week | Topic | Implementation | Research companion |
 |---:|---|---|---|
-| 1 | Optimization foundations | existing extended notebook | foundational geometry and loss landscapes |
-| 2 | Gradient descent | existing extended notebook | smoothness, convergence, and line search |
-| 3 | SGD and mini-batches | existing extended notebook | gradient noise, batch size, and generalization |
-| 4 | Momentum and Nesterov | existing extended notebook | acceleration, damping, and modern momentum |
-| 5 | AdaGrad, RMSProp, Adam, AdamW | curated offline notebook | adaptive preconditioning and failure cases |
-| 6 | AdamW and training strategy | curated offline notebook | decay, schedules, search, and scaling |
-| 7 | CNN optimization | curated digits notebook | residuals, normalization, regularization, SAM |
-| 8 | Sequence optimization | curated synthetic notebook | clipping, warmup, pre-norm, attention efficiency |
-| 9 | Generative optimization | curated digits/2-D notebook | VAE, GAN, diffusion, flow matching |
+| 1 | Optimization foundations | `ECE567_Module1_Extended_Study_Notes.ipynb` | `week_01_optimization_foundations.md` |
+| 2 | Gradient descent | `ECE567_Module2_Extended_Study_Notes.ipynb` | `week_02_gradient_descent.md` |
+| 3 | SGD and mini-batches | `ECE567_Module3_Extended_Study_Notes.ipynb` | `week_03_stochastic_gradient_descent.md` |
+| 4 | Momentum and Nesterov | `ECE567_Module4_Extended_Study_Notes.ipynb` | `week_04_momentum_nesterov.md` |
+| 5 | AdaGrad, RMSProp, Adam, AdamW | `week_05_adaptive_optimizers.ipynb` | `week_05_adaptive_optimizers.md` |
+| 6 | AdamW and training strategy | `week_06_adamw_training_strategies.ipynb` | `week_06_adamw_training_strategies.md` |
+| 7 | CNN optimization | `week_07_cnn_optimization.ipynb` | `week_07_cnn_optimization.md` |
+| 8 | Sequence optimization | `week_08_sequence_optimization.ipynb` | `week_08_sequence_optimization.md` |
+| 9 | Generative optimization | `week_09_generative_optimization.ipynb` | `week_09_generative_optimization.md` |
 
-See [the course map](docs/course_map.md) for exact filenames and the documented
-divergence between the formal syllabus and the delivered Modules 6–9.
+Implementations live under `weekly_implementations/`; reviews under
+`literature_reviews/`. See [the course map](docs/course_map.md) for instructor
+filename provenance and the syllabus vs delivered-module divergence.
 
 ## Repository structure
 
 ```text
 Applied_ML_Op/
-├── instructor_materials/      # Original notebooks and course documents
-├── weekly_implementations/    # Extended Weeks 1–4 and curated Weeks 5–9
-├── literature_reviews/        # Nine reviews and the final-project frontier review
-├── homeworks/                 # Assignment notebooks and referenced figures
-├── final_project/             # ISIC 2024 optimizer-dynamics study
-├── docs/                      # Course map and curation/audit notes
-├── scripts/                   # Deterministic build and validation utilities
+├── instructor_materials/           # Modules 1–9, syllabus, intro PDF, study guide
+├── weekly_implementations/         # Extended Weeks 1–4 and curated Weeks 5–9
+├── literature_reviews/             # Weekly reviews, frontier bridge, reading crosswalk
+├── homeworks/                      # HW2 / HW5 / HW7 and referenced figures
+│   └── hw5_adaptive_methods/       # HW5 rebuild notebook, builder, cached results
+├── final_project/                  # ISIC 2024 notebooks, report PDF, talk notes
+│   └── final_submission_package/   # LaTeX paper, figures, packaged notebooks
+├── docs/                           # Course map and curation/audit notes
+├── scripts/                        # Guide builder, validate, curated executors
 ├── requirements.txt
 └── README.md
 ```
 
-Each major folder has its own index. Instructor filenames and non-identical
-duplicates are retained as provenance; new curated files follow
-`week_nn_topic` naming.
+Folder indexes:
+
+- [instructor_materials/README.md](instructor_materials/README.md)
+- [weekly_implementations/README.md](weekly_implementations/README.md)
+- [literature_reviews/README.md](literature_reviews/README.md)
+- [homeworks/README.md](homeworks/README.md)
+- [final_project/README.md](final_project/README.md)
+- [docs/course_map.md](docs/course_map.md) · [docs/repository_curation_notes.md](docs/repository_curation_notes.md)
+
+Instructor filenames and non-identical duplicates are retained as provenance;
+new curated files follow `week_nn_topic` naming.
 
 ## Quick start
 
@@ -109,12 +122,29 @@ sequences, and generative models. Both records are preserved in the
 [course map](docs/course_map.md); future convex/constrained materials should be
 added as explicitly labeled extensions.
 
+## Homeworks
+
+Assignment work is kept separate from the curated weekly guide:
+
+- `homeworks/ECE567_HW2_Momentum.ipynb`
+- `homeworks/ECE567_HW5_Erol_Kuluslu.ipynb` and `homeworks/hw5_adaptive_methods/`
+- `homeworks/ECE567_HW7_Solution_Problems_2_5.ipynb`
+
+See the [homework index](homeworks/README.md) for figure/output policy.
+
 ## Final project
 
 The final study investigates representation-maturity-dependent optimizer behavior
-for multimodal, imbalanced ISIC 2024 classification. Start with the
-[final-project index](final_project/README.md) and the
+for multimodal, imbalanced ISIC 2024 classification. Artifacts include the
+integrated analysis notebook, campaign notebooks NB1–NB4, the written report PDF,
+presentation notes, and
+[`final_project/final_submission_package/`](final_project/final_submission_package/README.md)
+(LaTeX source, figures, packaged notebooks, supporting notes).
+
+Start with the [final-project index](final_project/README.md) and the
 [multimodal optimizer-dynamics review](literature_reviews/frontier_multimodal_optimizer_dynamics.md).
+These notebooks are data- and compute-dependent and are outside the lightweight
+Weeks 5–9 validation suite.
 
 ## Scope
 
